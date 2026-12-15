@@ -3,6 +3,33 @@
 This document tracks significant updates and new features added to our Backstage
 instance, including Backstage core upgrades and recent Spotify plugin releases.
 
+## December 2026: Backstage UI migration
+
+`packages/app` no longer uses Material UI in our own code. See
+[#441](https://github.com/broadinstitute/backstage/issues/441).
+
+- **Home page** is now built from `@backstage/plugin-home` widgets configured in
+  `app-config.yaml` (`app.extensions` -> `page:home` and `home-page-widget:*`).
+  Edit widget placement, world clock labels, Toolkit links and the Recommended
+  Templates tag there. Users can still customize their own layout with the
+  page's edit button, except the search bar, which is `deletable: false`. The
+  Getting Started widget and Toolkit icons live in
+  `packages/app/src/modules/home`.
+- **Create page** forms render with the BUI theme (`enableBackstageUi: true` on
+  `sub-page:scaffolder/templates`), and our custom pickers use BUI `Combobox` /
+  `Select`.
+- **Sidebar and Kubernetes page** use Remix icons and BUI components.
+- A dev-only workaround hides the harmless `ResizeObserver loop` overlay error
+  (`packages/app/src/devOverlay.ts`); it is not part of production bundles.
+
+### Action items
+
+1. **Template authors**: open the Create page and confirm built-in fields
+   (owner, repo URL, entity pickers) still look and work right with the BUI form
+   theme. Report anything odd.
+2. MUI packages stay in `package.json` because Backstage packages still need
+   them as peer dependencies.
+
 ## December 2026 (Backstage v1.57.4) Upgrade
 
 Backstage was upgraded from 1.55.3 to 1.57.4. Along with the upgrade, the Create
@@ -33,9 +60,7 @@ See [Software Templates](templates.md#custom-field-extensions) for details.
    example the PagerDuty escalation policy picker) still load their options, and
    tell us if one uses the `oauth` option.
 2. **Maintainers**: the Create page layout and template groups now come from the
-   native page, so report anything that looks different. The migration from MUI
-   to Backstage UI is tracked in
-   [#441](https://github.com/broadinstitute/backstage/issues/441).
+   native page, so report anything that looks different.
 
 ## September 2025 (v.1.43.0) Updates
 
