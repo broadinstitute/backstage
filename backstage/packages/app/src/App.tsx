@@ -6,7 +6,7 @@ import { SignInPage } from '@backstage/core-components';
 import { scaffolderModule } from './modules/scaffolder';
 import skillExchangePlugin from '@spotify/backstage-plugin-skill-exchange/alpha';
 import soundcheckPlugin from '@spotify/backstage-plugin-soundcheck/alpha';
-import { HomePage } from './components/home/HomePage';
+import { homeModule } from './modules/home';
 import githubPullRequestsBoardPlugin from '@backstage-community/plugin-github-pull-requests-board/alpha';
 import {
     createFrontendModule,
@@ -60,29 +60,6 @@ const appModule = createFrontendModule({
     extensions: [signInPageExtension],
 });
 
-const homeModuleOverrides = createFrontendModule({
-    pluginId: 'home',
-    extensions: [
-        homePlugin.getExtension('api:home/visits').override({
-            disabled: false,
-        }),
-        homePlugin
-            .getExtension('app-root-element:home/visit-listener')
-            .override({
-                disabled: false,
-            }),
-        homePlugin.getExtension('page:home').override({
-            params: {
-                path: '/',
-                routeRef: homePlugin.routes.root,
-                // HomePage renders its own BUI header, so skip the shell's.
-                noHeader: true,
-                loader: async () => <HomePage />,
-            },
-        }),
-    ],
-});
-
 const githubActionsModuleOverrides = createFrontendModule({
     pluginId: 'github-actions',
     extensions: [
@@ -131,7 +108,7 @@ const app = createApp({
         rbacPlugin,
         pagerDutyPlugin,
         homePlugin,
-        homeModuleOverrides,
+        homeModule,
         searchPlugin,
         techdocsPlugin,
         techdocsAddonsModule,

@@ -1,0 +1,36 @@
+.linkList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bui-space-1);
+}
+
+.linkRow {
+  display: flex;
+  align-items: center;
+  gap: var(--bui-space-3);
+  padding: var(--bui-space-2) var(--bui-space-3);
+  border-radius: var(--bui-radius-2);
+  color: var(--bui-fg-primary);
+  text-decoration: none;
+  transition: background-color 0.15s ease-in-out;
+}
+
+.linkRow:hover {
+  background-color: var(--bui-bg-neutral-2);
+  text-decoration: none;
+}
+
+.linkIcon {
+  flex-shrink: 0;
+  color: var(--bui-fg-info);
+}
+
+.linkLabel {
+  flex: 1;
+  min-width: 0;
+}
+
+.linkChevron {
+  flex-shrink: 0;
+  color: var(--bui-fg-disabled);
+}

@@ -26,6 +26,7 @@ const groupsConfig = {
             {
                 'sub-page:scaffolder/templates': {
                     config: {
+                        enableBackstageUi: true,
                         groups: [
                             {
                                 title: 'Terraform',
