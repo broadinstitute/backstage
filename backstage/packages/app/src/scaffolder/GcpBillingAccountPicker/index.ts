@@ -1,1 +1,1 @@
-export { GcpBillingAccountPickerExtension } from './extensions';
+export { gcpBillingAccountPickerFormField } from './extensions';

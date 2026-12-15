@@ -26,6 +26,24 @@ app:
           height: 300        # cap the card height
           maxDepth: 1        # fewer nodes for groups with many relations
           zoom: enable-on-click   # stops the graph capturing scroll
+    # Template groupings on the Create page: title + a filter predicate (see
+    # @backstage/filter-predicates). Templates matching none land in "Other".
+    # see https://backstage.io/docs/features/software-templates/configuration
+    - sub-page:scaffolder/templates:
+        config:
+          groups:
+            - title: Recommended
+              filter:
+                metadata.tags:
+                  $contains: recommended
+            - title: Terraform
+              filter:
+                metadata.tags:
+                  $contains: terraform
+            - title: Python
+              filter:
+                metadata.tags:
+                  $contains: python
 
 organization:
   name: Broad Institute
@@ -83,22 +101,6 @@ techdocs:
     runIn: 'docker' # Alternatives - 'local'
   publisher:
     type: 'local' # Alternatives - 'googleGcs' or 'awsS3'. Read documentation for using alternatives.
-
-scaffolder:
-  # see https://backstage.io/docs/features/software-templates/configuration for software template options
-  groups:
-    - title: Recommended
-      filter:
-        metadata.tags:
-          $contains: recommended
-    - title: Terraform
-      filter:
-        metadata.tags:
-          $contains: terraform
-    - title: Python
-      filter:
-        metadata.tags:
-          $contains: python
 
 catalog:
   import:

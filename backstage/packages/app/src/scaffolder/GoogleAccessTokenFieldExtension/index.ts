@@ -1,1 +1,1 @@
-export { GoogleAccessTokenFieldExtension } from './extensions';
+export { googleAccessTokenFormField } from './extensions';

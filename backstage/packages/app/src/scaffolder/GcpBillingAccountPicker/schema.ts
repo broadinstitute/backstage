@@ -60,7 +60,7 @@ export type GcpBillingAccountPickerProps =
 
 /**
  * JSON schema for the GcpBillingAccountPicker. Passed to
- * `createScaffolderFieldExtension` so the field appears in the Custom Field
+ * `createFormField` (see `extensions.ts`) so the field appears in the Custom Field
  * Explorer.
  * @public
  */

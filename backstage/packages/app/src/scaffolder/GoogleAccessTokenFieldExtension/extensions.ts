@@ -1,14 +1,20 @@
-import { scaffolderPlugin } from '@backstage/plugin-scaffolder';
-import { createScaffolderFieldExtension } from '@backstage/plugin-scaffolder-react';
+import {
+    FormFieldBlueprint,
+    createFormField,
+} from '@backstage/plugin-scaffolder-react/alpha';
 import { GoogleAccessTokenField } from './GoogleAccessTokenFieldExtension';
 
 /**
- * Register the field extension with the Scaffolder plugin.
+ * Register the field with the Scaffolder plugin (new frontend system).
  * Referenced from a template via `ui:field: GoogleAccessToken`.
  */
-export const GoogleAccessTokenFieldExtension = scaffolderPlugin.provide(
-    createScaffolderFieldExtension({
-        name: 'GoogleAccessToken',
-        component: GoogleAccessTokenField,
-    }),
-);
+export const googleAccessTokenFormField = FormFieldBlueprint.make({
+    name: 'google-access-token',
+    params: {
+        field: async () =>
+            createFormField({
+                name: 'GoogleAccessToken',
+                component: GoogleAccessTokenField as any,
+            }),
+    },
+});

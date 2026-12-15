@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:nvd.nist.gov)",
+      "Read(//private/tmp/**)",
+      "Bash(gh search *)",
+      "Bash(cp yarn.lock /private/tmp/claude-503/s/687121549668/scratchpad/yarn.lock.bak)",
+      "Bash(yarn workspace *)"
+    ]
+  }
+}
