@@ -1,0 +1,30 @@
+.page {
+  padding: var(--bui-space-6);
+}
+
+.intro {
+  margin-bottom: var(--bui-space-6);
+}
+
+.search {
+  margin-bottom: var(--bui-space-6);
+  max-width: 420px;
+}
+
+.metaRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bui-space-2);
+  margin-block: var(--bui-space-3);
+}
+
+.linkRow {
+  display: flex;
+  align-items: center;
+  gap: var(--bui-space-4);
+  margin-top: var(--bui-space-4);
+}
+
+.emptyState {
+  margin-top: var(--bui-space-6);
+}

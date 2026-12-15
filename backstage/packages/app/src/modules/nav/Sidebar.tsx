@@ -1,12 +1,15 @@
 import React from 'react';
-import ExtensionIcon from '@material-ui/icons/Extension';
-import LibraryBooks from '@material-ui/icons/LibraryBooks';
-import CreateComponentIcon from '@material-ui/icons/AddCircleOutline';
-import MenuIcon from '@material-ui/icons/Menu';
-import SearchIcon from '@material-ui/icons/Search';
-import SchoolIcon from '@material-ui/icons/School';
-import DoneAllIcon from '@material-ui/icons/DoneAll';
-import CategoryIcon from '@material-ui/icons/Category';
+import {
+    RiAddCircleLine,
+    RiBook2Line,
+    RiCheckDoubleLine,
+    RiGraduationCapLine,
+    RiGridLine,
+    RiMenuLine,
+    RiPuzzleLine,
+    RiSearchLine,
+    RemixiconComponentType,
+} from '@remixicon/react';
 import {
     Link,
     Sidebar,
@@ -27,6 +30,17 @@ import { NotificationsSidebarItem } from '@backstage/plugin-notifications';
 import { NavContentBlueprint } from '@backstage/plugin-app-react';
 import LogoFull from '../../components/Root/LogoFull';
 import LogoIcon from '../../components/Root/LogoIcon';
+
+// The legacy SidebarItem takes an icon *component*, so wrap each Remix icon
+// at module level (stable identities, so items don't remount on render).
+const sidebarIcon = (Icon: RemixiconComponentType) => () => <Icon size={20} />;
+
+const ExtensionIcon = sidebarIcon(RiPuzzleLine);
+const CategoryIcon = sidebarIcon(RiGridLine);
+const LibraryBooks = sidebarIcon(RiBook2Line);
+const CreateComponentIcon = sidebarIcon(RiAddCircleLine);
+const SchoolIcon = sidebarIcon(RiGraduationCapLine);
+const DoneAllIcon = sidebarIcon(RiCheckDoubleLine);
 
 const logoStyles = {
     root: {
@@ -103,13 +117,13 @@ export const SidebarContent = NavContentBlueprint.make({
                     <SidebarLogo />
                     <SidebarGroup
                         label="Search"
-                        icon={<SearchIcon />}
+                        icon={<RiSearchLine size={20} />}
                         to="/search"
                     >
                         <SidebarSearchModal />
                     </SidebarGroup>
                     <SidebarDivider />
-                    <SidebarGroup label="Menu" icon={<MenuIcon />}>
+                    <SidebarGroup label="Menu" icon={<RiMenuLine size={20} />}>
                         {homeItem}
                         <NotificationsSidebarItem />
                         <SidebarItem
