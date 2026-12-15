@@ -61,7 +61,7 @@ export type GcpResourcePickerProps = typeof GcpResourcePickerFieldSchema.type;
 
 /**
  * JSON schema for the GcpResourcePicker. Passed to
- * `createScaffolderFieldExtension` so the field appears in the Custom Field
+ * `createFormField` (see `extensions.ts`) so the field appears in the Custom Field
  * Explorer.
  * @public
  */

@@ -12,11 +12,11 @@ import { TextField, FormControl } from '@material-ui/core';
 import { Autocomplete } from '@material-ui/lab';
 import React, { useState } from 'react';
 import useAsync from 'react-use/lib/useAsync';
-import { scaffolderPlugin } from '@backstage/plugin-scaffolder';
+import { FieldExtensionComponentProps } from '@backstage/plugin-scaffolder-react';
 import {
-    createScaffolderFieldExtension,
-    FieldExtensionComponentProps,
-} from '@backstage/plugin-scaffolder-react';
+    FormFieldBlueprint,
+    createFormField,
+} from '@backstage/plugin-scaffolder-react/alpha';
 
 export interface GithubTeamPickerProps
     extends FieldExtensionComponentProps<
@@ -109,9 +109,13 @@ export const GithubTeamPicker = (props: GithubTeamPickerProps) => {
     );
 };
 
-export const GithubTeamPickerExtension = scaffolderPlugin.provide(
-    createScaffolderFieldExtension({
-        name: 'GithubTeamPicker',
-        component: GithubTeamPicker,
-    }),
-);
+export const githubTeamPickerFormField = FormFieldBlueprint.make({
+    name: 'github-team-picker',
+    params: {
+        field: async () =>
+            createFormField({
+                name: 'GithubTeamPicker',
+                component: GithubTeamPicker as any,
+            }),
+    },
+});

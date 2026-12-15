@@ -1,1 +1,1 @@
-export { GcpResourcePickerExtension } from './extensions';
+export { gcpResourcePickerFormField } from './extensions';

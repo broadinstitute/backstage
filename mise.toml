@@ -12,4 +12,4 @@ pack = "latest"
 werf = "latest"
 yamllint = "latest"
 yarn = "4.5.1"
-"npm:@techdocs/cli" = "latest"
+"npm:@techdocs/cli" = { version = "latest", trust_policy_excludes = ["fastq@1.20.4"] }
