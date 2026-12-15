@@ -360,7 +360,7 @@ export const MyPluginRouter = () => (
 );
 ```
 
-Add the adapter package as a dependency. Use the v7 or TanStack adapter when the content uses that router instead. Each page or sub-page scopes its own adapter; don't wrap unrelated entity content or cards. If content only reads params or builds links, use framework `useRouteRefParams`, `useRouteRef`, and `useAppHref` instead of a router adapter. `renderInTestApp` accepts the same adapter through `router` when testing a bare page.
+Add the adapter package as a dependency. Use the v7 or TanStack adapter when the content uses that router instead. Each page or sub-page scopes its own adapter; don't wrap unrelated entity content or cards. If content only reads params or builds links, use framework `useRouteRefParams`, `useRouteRef`, and `useAppHref` instead of a router adapter. When testing a bare page with `renderInTestApp`, wrap the element in the same adapter.
 
 Use `SubPageBlueprint` when the routes are top-level tabs:
 

@@ -15,7 +15,7 @@ page moved fully onto the new frontend system.
 - Template groups (Recommended, Terraform, Python) are now configured in
   `app-config.yaml` under `app.extensions` -> `sub-page:scaffolder/templates`
   instead of `scaffolder.groups`. Templates that match no group appear under
-  **Other**.
+  **Other Templates**.
 - Our custom form fields (`GithubTeamPicker`, `GoogleAccessToken`,
   `GcpResourcePicker`, `GcpBillingAccountPicker`, `SelectFieldFromApi`) are now
   registered with `FormFieldBlueprint` in `packages/app/src/modules/scaffolder`.

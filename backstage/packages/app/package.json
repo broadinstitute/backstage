@@ -80,6 +80,7 @@
     "react-use": "^17.2.4"
   },
   "devDependencies": {
+    "@backstage/frontend-test-utils": "backstage:^",
     "@backstage/test-utils": "backstage:^",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/user-event": "^14.0.0",

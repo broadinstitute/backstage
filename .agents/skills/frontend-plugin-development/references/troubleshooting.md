@@ -7,7 +7,7 @@ App startup problems are reported in two ways by apps created with `createApp`:
 - **Errors** replace the app with an error page listing each one.
 - **Warnings** only appear in the browser console, under `App startup encountered warnings:`. Codes such as `EXTENSION_IGNORED` and `FEATURE_FLAG_INVALID` are warnings, so the app looks fine while something is missing.
 
-Test utilities such as `renderInTestApp` and `renderTestApp` report neither. Always check the dev app's console after a change.
+Test utilities such as `renderInTestApp` and `renderTestApp` fail the test on any of these by default; pass `isExpectedError` to allow one that is intentional. Always check the dev app's console after a change too.
 
 ## By message
 

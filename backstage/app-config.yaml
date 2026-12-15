@@ -27,7 +27,7 @@ app:
           maxDepth: 1        # fewer nodes for groups with many relations
           zoom: enable-on-click   # stops the graph capturing scroll
     # Template groupings on the Create page: title + a filter predicate (see
-    # @backstage/filter-predicates). Templates matching none land in "Other".
+    # @backstage/filter-predicates). Templates matching none land in "Other Templates".
     # see https://backstage.io/docs/features/software-templates/configuration
     - sub-page:scaffolder/templates:
         config:

@@ -23,10 +23,10 @@ tags.
 ### Template groups on the Create page
 
 The Create page groups templates by tag: **Recommended**, **Terraform** and
-**Python**. Templates that match none of the groups appear under **Other**. The
-groups are configured in `backstage/app-config.yaml` under `app.extensions`, on
-the `sub-page:scaffolder/templates` extension. Each group has a `title` and a
-`filter` predicate (see
+**Python**. Templates that match none of the groups appear under **Other
+Templates**. The groups are configured in `backstage/app-config.yaml` under
+`app.extensions`, on the `sub-page:scaffolder/templates` extension. Each group
+has a `title` and a `filter` predicate (see
 [@backstage/filter-predicates](https://github.com/backstage/backstage/tree/master/packages/filter-predicates)):
 
 ```yaml

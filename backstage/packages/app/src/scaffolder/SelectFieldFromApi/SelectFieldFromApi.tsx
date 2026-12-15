@@ -1,14 +1,30 @@
 /*
+ * Copyright 2022 Larder Software Limited
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/*
  * --------------------------------------------------------------------------
  * Local port of `SelectFieldFromApi` from
  * `@roadiehq/plugin-scaffolder-frontend-module-http-request-field` (v2.3.0,
- * Apache-2.0), which has no new frontend system support yet.
+ * Apache-2.0), which has no new frontend system support yet. Modified from the
+ * original: rewritten as TypeScript and registered through the new frontend
+ * system, and the `oauth` ui:option is not ported.
  *
  * TODO: replace with the upstream package once it ships a new frontend
  * system version — see https://github.com/RoadieHQ/roadie-backstage-plugins/issues/2386
  * and https://github.com/broadinstitute/backstage/issues/440.
- *
- * Differences from upstream: the `oauth` ui:option is not ported.
  * --------------------------------------------------------------------------
  */
 import React, { useState } from 'react';

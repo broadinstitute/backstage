@@ -219,14 +219,18 @@ entity cards or tabs merely to repeat an enclosing page's mount: that can
 discard matches created by the page's routing library.
 
 In tests, `renderInTestApp` supplies the same root context as production.
-Assert page parameters and relative hrefs to catch missing adapters. Pass the
-same adapter the page renders, and render app chrome as chrome:
+Assert page parameters and relative hrefs to catch missing adapters. Wrap the
+element in the same adapter the page renders, and render app chrome as chrome:
 
 ```tsx
 import { ReactRouterV6PageRouter } from '@backstage/frontend-adapter-react-router-v6';
 
 // Page content that routes with React Router.
-renderInTestApp(<EntityPage />, { router: ReactRouterV6PageRouter });
+renderInTestApp(
+  <ReactRouterV6PageRouter>
+    <EntityPage />
+  </ReactRouterV6PageRouter>,
+);
 
 // App chrome — a sidebar, an error page. Chrome is not a page, so it must
 // not get a page adapter.
