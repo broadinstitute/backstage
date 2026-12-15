@@ -26,19 +26,14 @@
  * `ui:field: GcpBillingAccountPicker`.
  * --------------------------------------------------------------------------
  */
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   useApi,
   googleAuthApiRef,
   errorApiRef,
 } from '@backstage/core-plugin-api';
-import {
-  TextField,
-  FormControl,
-  Tooltip,
-  CircularProgress,
-} from '@material-ui/core';
-import { Autocomplete, createFilterOptions } from '@material-ui/lab';
+import { Combobox } from '@backstage/ui';
+import '../pickerField.css';
 import { GcpBillingAccountPickerProps } from './schema';
 
 /**
@@ -145,9 +140,13 @@ const formatValue = (
 ): string => (outputFormat === 'resourceName' ? name : accountId);
 
 /** Filter typed input against both the display name and the account id. */
-const filterOptions = createFilterOptions<BillingAccountOption>({
-  stringify: option => `${option.displayName} ${option.accountId}`,
-});
+const filterOption = (
+  option: { label: string; description?: string },
+  query: string,
+): boolean =>
+  `${option.label} ${option.description ?? ''}`
+    .toLowerCase()
+    .includes(query.trim().toLowerCase());
 
 /**
  * Field component: a searchable picker for Google Cloud Billing accounts
@@ -256,70 +255,37 @@ export const GcpBillingAccountPicker = (
     });
   }, [formData, accounts]);
 
-  const updateChange = (
-    _: React.ChangeEvent<{}>,
-    option: BillingAccountOption | null,
-  ) => {
-    onChange(option?.value ?? '');
+  // The selected account must be present in `options` for Combobox to
+  // resolve `selectedKey`, even if it isn't in the loaded list.
+  const comboboxOptions = useMemo(() => {
+    const toOption = (account: BillingAccountOption) => ({
+      id: account.value,
+      label: account.displayName,
+      description: `${account.accountId}${account.open ? '' : ' (closed)'}`,
+    });
+    const items = accounts.map(toOption);
+    if (selected && !items.some(item => item.id === selected.value)) {
+      items.unshift(toOption(selected));
+    }
+    return items;
+  }, [accounts, selected]);
+
+  const updateChange = (key: React.Key | null) => {
+    onChange(key === null ? '' : String(key));
   };
 
   return (
-    <FormControl
-      margin="normal"
-      required={required}
-      error={rawErrors?.length > 0}
-    >
-      <Autocomplete
-        id="GcpBillingAccountPicker"
-        options={accounts}
-        value={selected}
-        loading={loading}
-        onChange={updateChange}
-        getOptionLabel={option => option.accountId}
-        getOptionSelected={(option, val) => option.value === val.value}
-        filterOptions={filterOptions}
-        renderOption={option => (
-          <div>
-            <div>{option.displayName}</div>
-            <div style={{ fontSize: '0.75rem', opacity: 0.7 }}>
-              {option.accountId}
-              {!option.open && ' (closed)'}
-            </div>
-          </div>
-        )}
-        loadingText="Loading billing accounts…"
-        noOptionsText="No billing accounts found"
-        renderInput={params => (
-          <Tooltip
-            title={selected?.displayName ?? ''}
-            disableHoverListener={!selected}
-          >
-            <TextField
-              {...params}
-              label={title ?? 'Billing Account'}
-              margin="dense"
-              required={required}
-              helperText={description}
-              variant="outlined"
-              FormHelperTextProps={{
-                margin: 'dense',
-                style: { marginLeft: 0 },
-              }}
-              InputProps={{
-                ...params.InputProps,
-                endAdornment: (
-                  <>
-                    {loading ? (
-                      <CircularProgress color="inherit" size={16} />
-                    ) : null}
-                    {params.InputProps.endAdornment}
-                  </>
-                ),
-              }}
-            />
-          </Tooltip>
-        )}
-      />
-    </FormControl>
+    <Combobox
+      className="scaffolder-picker"
+      options={comboboxOptions}
+      selectedKey={selected?.value ?? null}
+      onSelectionChange={updateChange}
+      search={{ filter: filterOption }}
+      loading={{ state: loading ? 'loading' : 'idle' }}
+      label={title ?? 'Billing Account'}
+      description={description}
+      isRequired={required}
+      isInvalid={rawErrors?.length > 0}
+    />
   );
 };

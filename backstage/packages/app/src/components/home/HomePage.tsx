@@ -19,30 +19,28 @@ import {
 import {
     Box,
     Divider,
-    List,
-    ListItem,
-    ListItemIcon,
-    ListItemText,
     Paper,
-    TextField,
-    Typography,
+    makeStyles,
 } from '@material-ui/core';
-import MenuBookIcon from '@material-ui/icons/MenuBook';
-import ChevronRightIcon from '@material-ui/icons/ChevronRight';
+
 import { searchPlugin } from '@backstage/plugin-search';
 import { SearchContextProvider } from '@backstage/plugin-search-react';
 import { useRouteRef } from '@backstage/core-plugin-api';
-import Grid from '@material-ui/core/Grid';
-import { makeStyles } from '@material-ui/core/styles';
 import React from 'react';
 import { SupportButton } from '@backstage/core-components';
 import { useNavigate } from 'react-router-dom';
 import { tools, useLogoStyles } from './shared';
+import {
+    RiArrowRightSLine as ChevronRightIcon,
+    RiBookOpenLine as MenuBookIcon,
+} from '@remixicon/react';
+import { Text, Grid, SearchField } from '@backstage/ui';
 
 export default {
     title: 'Backstage Home Page',
 };
 
+// Retained as MUI makeStyles: relies on theme.palette/shadows/shape tokens.
 const useStyles = makeStyles(theme => ({
     hero: {
         borderRadius: theme.shape.borderRadius * 2,
@@ -55,20 +53,6 @@ const useStyles = makeStyles(theme => ({
         maxWidth: '60vw',
         width: '100%',
         margin: '0 auto',
-    },
-    searchBarInput: {
-        maxWidth: '60vw',
-        margin: 'auto',
-        backgroundColor: theme.palette.background.paper,
-        borderRadius: '50px',
-        boxShadow: theme.shadows[2],
-        transition: 'box-shadow 0.2s ease-in-out',
-        '&:hover, &:focus-within': {
-            boxShadow: theme.shadows[4],
-        },
-    },
-    searchBarOutline: {
-        borderStyle: 'none',
     },
     supportButton: {
         '& button': {
@@ -91,15 +75,29 @@ const useStyles = makeStyles(theme => ({
         padding: 0,
     },
     docsListItem: {
+        display: 'flex',
+        alignItems: 'center',
+        gap: theme.spacing(1.5),
+        padding: theme.spacing(1, 1.5),
+        color: 'inherit',
+        textDecoration: 'none',
         borderRadius: theme.shape.borderRadius,
         transition: 'background-color 0.15s ease-in-out',
         '&:hover': {
             backgroundColor: theme.palette.action.hover,
+            textDecoration: 'none',
         },
     },
     docsIcon: {
-        minWidth: theme.spacing(4),
+        flexShrink: 0,
         color: theme.palette.primary.main,
+    },
+    docsLabel: {
+        flex: 1,
+    },
+    docsChevron: {
+        flexShrink: 0,
+        color: theme.palette.action.disabled,
     },
 }));
 
@@ -183,8 +181,8 @@ export const HomePage = () => {
                     </Box>
                 </Header>
                 <Content>
-                    <Grid container justifyContent="center" spacing={3}>
-                        <Grid item xs={12}>
+                    <Grid.Root columns="12" gap="6">
+                        <Grid.Item colSpan="12">
                             <Box className={classes.hero}>
                                 <HomePageCompanyLogo
                                     className={container}
@@ -194,101 +192,80 @@ export const HomePage = () => {
                                         />
                                     }
                                 />
-                                <Box
-                                    component="form"
-                                    onSubmit={(
-                                        e: React.FormEvent<HTMLFormElement>,
-                                    ) => {
-                                        e.preventDefault();
-                                        const formData = new FormData(
-                                            e.currentTarget,
-                                        );
-                                        const query = formData.get(
-                                            'query',
-                                        ) as string;
-                                        if (query) {
-                                            handleSearchSubmit(query);
-                                        }
-                                    }}
+                                <form
+                                    onSubmit={e => e.preventDefault()}
                                     className={classes.searchForm}
                                 >
-                                    <TextField
-                                        fullWidth
+                                    <SearchField
                                         name="query"
+                                        aria-label="Search"
                                         placeholder="Search"
-                                        variant="outlined"
-                                        InputProps={{
-                                            classes: {
-                                                root: classes.searchBarInput,
-                                                notchedOutline:
-                                                    classes.searchBarOutline,
-                                            },
+                                        size="medium"
+                                        onSubmit={query => {
+                                            if (query) {
+                                                handleSearchSubmit(query);
+                                            }
                                         }}
                                     />
-                                </Box>
+                                </form>
                             </Box>
-                        </Grid>
+                        </Grid.Item>
 
-                        <Grid item xs={12} md={6}>
+                        <Grid.Item colSpan={{ initial: '12', md: '6' }}>
                             <InfoCard
                                 title="Getting Started Documentation"
                                 className={classes.panel}
                             >
-                                <List className={classes.docsList}>
+                                <div className={classes.docsList}>
                                     {gettingStartedLinks.map(link => (
-                                        <ListItem
+                                        <Link
                                             key={link.href}
-                                            button
-                                            component={Link}
                                             to={link.href}
                                             className={classes.docsListItem}
                                         >
-                                            <ListItemIcon
+                                            <MenuBookIcon
+                                                size={20}
                                                 className={classes.docsIcon}
-                                            >
-                                                <MenuBookIcon />
-                                            </ListItemIcon>
-                                            <ListItemText
-                                                primary={link.label}
                                             />
+                                            <span className={classes.docsLabel}>
+                                                {link.label}
+                                            </span>
                                             <ChevronRightIcon
-                                                color="disabled"
-                                                fontSize="small"
+                                                size={16}
+                                                className={classes.docsChevron}
                                             />
-                                        </ListItem>
+                                        </Link>
                                     ))}
-                                </List>
+                                </div>
                             </InfoCard>
-                        </Grid>
+                        </Grid.Item>
 
-                        <Grid item xs={12} md={6}>
+                        <Grid.Item colSpan={{ initial: '12', md: '6' }}>
                             <Paper variant="outlined" className={classes.panel}>
                                 <Box p={2}>
-                                    <Typography
-                                        variant="h6"
-                                        className={classes.sectionTitle}
-                                    >
+                                    <Text variant="title-small" as="h6" className={classes.sectionTitle}>
                                         Quick Links
-                                    </Typography>
+                                    </Text>
                                     <HomePageToolkit tools={tools} />
                                 </Box>
                             </Paper>
-                        </Grid>
+                        </Grid.Item>
 
-                        <Grid item xs={12}>
+                        <Grid.Item colSpan="12">
                             <Divider />
-                        </Grid>
+                        </Grid.Item>
 
-                        <Grid item xs={12} md={6}>
+                        <Grid.Item colSpan={{ initial: '12', md: '6' }}>
                             <HomePageStarredEntities />
-                        </Grid>
-                        <Grid item xs={12} md={6}>
+                        </Grid.Item>
+                        <Grid.Item colSpan={{ initial: '12', md: '6' }}>
                             <HomePageTopVisited />
-                        </Grid>
-                        <Grid item xs={12} md={6}>
+                        </Grid.Item>
+                        <Grid.Item colSpan={{ initial: '12', md: '6' }}>
                             <HomePageRecentlyVisited />
-                        </Grid>
-                    </Grid>
+                        </Grid.Item>
+                    </Grid.Root>
+
                 </Content>
             </Page>
         </SearchContextProvider>

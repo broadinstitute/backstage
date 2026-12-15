@@ -16,6 +16,12 @@ import { GcpBillingAccountPickerProps } from './schema';
  * The tests mock both that API and `fetch`, then assert on the requests the
  * component builds and on how it reflects results / the stored value.
  */
+// jsdom doesn't implement Element.scrollTo, which react-aria calls when it
+// scrolls the focused option into view.
+beforeAll(() => {
+  Element.prototype.scrollTo = jest.fn();
+});
+
 describe('<GcpBillingAccountPicker />', () => {
   const onChange = jest.fn();
   const getAccessToken = jest.fn(async () => 'fake-token');
@@ -93,14 +99,14 @@ describe('<GcpBillingAccountPicker />', () => {
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
     expect(fetchMock.mock.calls[0][0]).toContain('/billingAccounts?');
 
-    await userEvent.click(screen.getByRole('textbox'));
+    await userEvent.click(screen.getByRole('combobox'));
     await waitFor(() => {
       expect(screen.getByText('My Billing Account')).toBeInTheDocument();
       expect(screen.getByText('Another Account')).toBeInTheDocument();
     });
   });
 
-  it('shows a loading spinner while the account list is being fetched', async () => {
+  it('marks the list as busy while the account list is being fetched', async () => {
     let resolveFetch: (value: unknown) => void = () => {};
     fetchMock.mockReturnValue(
       new Promise(resolve => {
@@ -110,15 +116,25 @@ describe('<GcpBillingAccountPicker />', () => {
 
     renderPicker();
 
+    await userEvent.click(screen.getByRole('combobox'));
     await waitFor(() =>
-      expect(screen.getByRole('progressbar')).toBeInTheDocument(),
+      expect(document.querySelector('[aria-busy="true"]')).not.toBeNull(),
     );
 
     resolveFetch(okJson({ billingAccounts: [account()] }));
 
-    await waitFor(() =>
-      expect(screen.queryByRole('progressbar')).not.toBeInTheDocument(),
-    );
+    expect(await screen.findByText('My Billing Account')).toBeInTheDocument();
+    expect(document.querySelector('[aria-busy="true"]')).toBeNull();
+  });
+
+  it('renders the field inside the .scaffolder-picker wrapper that pickerField.css styles', async () => {
+    fetchMock.mockResolvedValue(okJson({ billingAccounts: [account()] }));
+
+    renderPicker();
+
+    const root = document.querySelector('.scaffolder-picker');
+    expect(root).not.toBeNull();
+    expect(root?.querySelector('.bui-ComboboxInput')).not.toBeNull();
   });
 
   it('follows pagination to collect every page', async () => {
@@ -145,7 +161,7 @@ describe('<GcpBillingAccountPicker />', () => {
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
     expect(fetchMock.mock.calls[1][0]).toContain('pageToken=page-2');
 
-    await userEvent.click(screen.getByRole('textbox'));
+    await userEvent.click(screen.getByRole('combobox'));
     await waitFor(() => {
       expect(screen.getByText('My Billing Account')).toBeInTheDocument();
       expect(screen.getByText('Another Account')).toBeInTheDocument();
@@ -164,7 +180,7 @@ describe('<GcpBillingAccountPicker />', () => {
       /refusing to silently truncate/,
     );
 
-    await userEvent.click(screen.getByRole('textbox'));
+    await userEvent.click(screen.getByRole('combobox'));
     expect(screen.queryByText('My Billing Account')).not.toBeInTheDocument();
   });
 
@@ -198,7 +214,7 @@ describe('<GcpBillingAccountPicker />', () => {
 
     renderPicker({ uiSchema: { 'ui:options': { openOnly: true } } });
 
-    await userEvent.click(screen.getByRole('textbox'));
+    await userEvent.click(screen.getByRole('combobox'));
     await waitFor(() =>
       expect(screen.getByText('My Billing Account')).toBeInTheDocument(),
     );
@@ -210,7 +226,7 @@ describe('<GcpBillingAccountPicker />', () => {
 
     renderPicker();
 
-    await userEvent.click(screen.getByRole('textbox'));
+    await userEvent.click(screen.getByRole('combobox'));
     await userEvent.click(await screen.findByText('My Billing Account'));
 
     expect(onChange).toHaveBeenCalledWith('000000-111111-222222');
@@ -223,7 +239,7 @@ describe('<GcpBillingAccountPicker />', () => {
       uiSchema: { 'ui:options': { outputFormat: 'resourceName' } },
     });
 
-    await userEvent.click(screen.getByRole('textbox'));
+    await userEvent.click(screen.getByRole('combobox'));
     await userEvent.click(await screen.findByText('My Billing Account'));
 
     expect(onChange).toHaveBeenCalledWith(
@@ -231,15 +247,13 @@ describe('<GcpBillingAccountPicker />', () => {
     );
   });
 
-  it('shows the account id in the closed field', async () => {
+  it('shows the account display name in the closed field', async () => {
     fetchMock.mockResolvedValue(okJson({ billingAccounts: [account()] }));
 
     renderPicker({ formData: '000000-111111-222222' });
 
-    const input = screen.getByRole('textbox') as HTMLInputElement;
-    await waitFor(() =>
-      expect(input.value).toBe('000000-111111-222222'),
-    );
+    const input = screen.getByRole('combobox') as HTMLInputElement;
+    await waitFor(() => expect(input.value).toBe('My Billing Account'));
   });
 
   it('falls back to a placeholder showing the stored value when it matches no loaded account', async () => {
@@ -258,7 +272,7 @@ describe('<GcpBillingAccountPicker />', () => {
 
     renderPicker({ formData: '000000-111111-222222' });
 
-    const input = screen.getByRole('textbox') as HTMLInputElement;
+    const input = screen.getByRole('combobox') as HTMLInputElement;
     await waitFor(() =>
       expect(input.value).toBe('000000-111111-222222'),
     );

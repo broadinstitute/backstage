@@ -8,9 +8,9 @@ import {
     catalogApiRef,
     humanizeEntityRef,
 } from '@backstage/plugin-catalog-react';
-import { TextField, FormControl } from '@material-ui/core';
-import { Autocomplete } from '@material-ui/lab';
-import React, { useState } from 'react';
+import { Combobox } from '@backstage/ui';
+import '../pickerField.css';
+import React, { useMemo, useState } from 'react';
 import useAsync from 'react-use/lib/useAsync';
 import { FieldExtensionComponentProps } from '@backstage/plugin-scaffolder-react';
 import {
@@ -41,10 +41,7 @@ export const GithubTeamPicker = (props: GithubTeamPickerProps) => {
             ref: string;
         }[]
     >([]);
-    const [selectedTeam, setSelectedTeam] = useState<null | {
-        label: string;
-        ref: string;
-    }>(null);
+    const [selectedRef, setSelectedRef] = useState<string | null>(null);
 
     useAsync(async () => {
         const { userEntityRef } = await identityApi.getBackstageIdentity();
@@ -74,38 +71,28 @@ export const GithubTeamPicker = (props: GithubTeamPickerProps) => {
         setTeams(githubTeams);
     });
 
-    const updateChange = (
-        _: React.ChangeEvent<{}>,
-        value: { label: string; ref: string } | null,
-    ) => {
-        setSelectedTeam(value);
-        onChange(value?.ref ?? '');
+    const options = useMemo(
+        () => teams.map(team => ({ id: team.ref, label: team.label })),
+        [teams],
+    );
+
+    const updateChange = (key: React.Key | null) => {
+        const ref = key === null ? null : String(key);
+        setSelectedRef(ref);
+        onChange(ref ?? '');
     };
 
     return (
-        <FormControl margin="normal" required error={rawErrors?.length > 0}>
-            <Autocomplete
-                id="GithubTeamPicker"
-                options={teams || []}
-                value={selectedTeam}
-                onChange={updateChange}
-                getOptionLabel={team => team.label}
-                renderInput={params => (
-                    <TextField
-                        {...params}
-                        label={title}
-                        margin="dense"
-                        required={required}
-                        helperText={description}
-                        variant="outlined"
-                        FormHelperTextProps={{
-                            margin: 'dense',
-                            style: { marginLeft: 0 },
-                        }}
-                    />
-                )}
-            />
-        </FormControl>
+        <Combobox
+      className="scaffolder-picker"
+            options={options}
+            selectedKey={selectedRef}
+            onSelectionChange={updateChange}
+            label={title}
+            description={description}
+            isRequired={required}
+            isInvalid={rawErrors?.length > 0}
+        />
     );
 };
 

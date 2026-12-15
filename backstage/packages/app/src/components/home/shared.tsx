@@ -27,6 +27,7 @@ import {
     Header,
 } from '@backstage/core-components';
 
+// Retained as MUI makeStyles: passed to TemplateBackstageLogo `classes` and uses theme.spacing.
 export const useLogoStyles = makeStyles(theme => ({
     container: {
         margin: theme.spacing(5, 0),

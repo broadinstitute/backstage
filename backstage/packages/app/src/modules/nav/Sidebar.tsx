@@ -1,5 +1,4 @@
 import React from 'react';
-import { makeStyles } from '@material-ui/core';
 import ExtensionIcon from '@material-ui/icons/Extension';
 import LibraryBooks from '@material-ui/icons/LibraryBooks';
 import CreateComponentIcon from '@material-ui/icons/AddCircleOutline';
@@ -29,7 +28,7 @@ import { NavContentBlueprint } from '@backstage/plugin-app-react';
 import LogoFull from '../../components/Root/LogoFull';
 import LogoIcon from '../../components/Root/LogoIcon';
 
-const useSidebarLogoStyles = makeStyles({
+const logoStyles = {
     root: {
         width: sidebarConfig.drawerWidthClosed,
         height: 3 * sidebarConfig.logoHeight,
@@ -42,18 +41,17 @@ const useSidebarLogoStyles = makeStyles({
         width: sidebarConfig.drawerWidthClosed,
         marginLeft: 24,
     },
-});
+} as const;
 
 const SidebarLogo = () => {
-    const classes = useSidebarLogoStyles();
     const { isOpen } = useSidebarOpenState();
 
     return (
-        <div className={classes.root}>
+        <div style={logoStyles.root}>
             <Link
                 to="/"
                 underline="none"
-                className={classes.link}
+                style={logoStyles.link}
                 aria-label="Home"
             >
                 {isOpen ? <LogoFull /> : <LogoIcon />}

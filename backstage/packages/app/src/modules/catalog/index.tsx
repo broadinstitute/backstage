@@ -1,5 +1,4 @@
 import React from 'react';
-import { Grid } from '@material-ui/core';
 import { createFrontendModule } from '@backstage/frontend-plugin-api';
 import {
     EntityCardBlueprint,
@@ -24,18 +23,20 @@ import {
     RELATION_PART_OF,
     RELATION_PROVIDES_API,
 } from '@backstage/catalog-model';
+import { Grid } from '@backstage/ui';
 
 const SystemHasApisEntityCard = () => <EntityHasApisCard variant="gridItem" />;
 
 const DependenciesEntityContent = () => (
-    <Grid container spacing={3} alignItems="stretch">
-        <Grid item md={6}>
+    <Grid.Root columns="12" gap="6">
+        <Grid.Item colSpan={{ initial: '12', md: '6' }}>
             <EntityDependsOnComponentsCard />
-        </Grid>
-        <Grid item md={6}>
+        </Grid.Item>
+        <Grid.Item colSpan={{ initial: '12', md: '6' }}>
             <EntityDependsOnResourcesCard />
-        </Grid>
-    </Grid>
+        </Grid.Item>
+    </Grid.Root>
+
 );
 
 const SystemDiagramEntityContent = () => (

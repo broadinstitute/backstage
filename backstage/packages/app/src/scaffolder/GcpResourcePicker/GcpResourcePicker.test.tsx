@@ -16,6 +16,12 @@ import { GcpResourcePickerProps } from './schema';
  * mock both that API and `fetch`, then assert on the query strings the
  * component builds and on how it reflects results / the stored value.
  */
+// jsdom doesn't implement Element.scrollTo, which react-aria calls when it
+// scrolls the focused option into view.
+beforeAll(() => {
+  Element.prototype.scrollTo = jest.fn();
+});
+
 describe('<GcpResourcePicker />', () => {
   const onChange = jest.fn();
   const getAccessToken = jest.fn(async () => 'fake-token');
@@ -101,7 +107,7 @@ describe('<GcpResourcePicker />', () => {
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
     expect(fetchMock.mock.calls[0][0]).toContain('/projects:search');
 
-    await userEvent.click(screen.getByRole('textbox'));
+    await userEvent.click(screen.getByRole('combobox'));
     await waitFor(() => {
       expect(screen.getByText('My Project One')).toBeInTheDocument();
       expect(screen.getByText('My Project Two')).toBeInTheDocument();
@@ -111,7 +117,7 @@ describe('<GcpResourcePicker />', () => {
   it('ORs id and displayName for a single-word term', async () => {
     renderPicker();
 
-    await userEvent.type(screen.getByRole('textbox'), 'alaric');
+    await userEvent.type(screen.getByRole('combobox'), 'alaric');
 
     await waitFor(() =>
       expect(lastQuery()).toBe('id:alaric* OR displayName:alaric*'),
@@ -121,7 +127,7 @@ describe('<GcpResourcePicker />', () => {
   it('builds a tokenised prefix query for a multi-word term', async () => {
     renderPicker();
 
-    await userEvent.type(screen.getByRole('textbox'), 'IT Looker');
+    await userEvent.type(screen.getByRole('combobox'), 'IT Looker');
 
     await waitFor(() =>
       expect(lastQuery()).toBe('displayName:IT* AND displayName:Looker*'),
@@ -135,7 +141,7 @@ describe('<GcpResourcePicker />', () => {
       },
     });
 
-    await userEvent.type(screen.getByRole('textbox'), 'data');
+    await userEvent.type(screen.getByRole('combobox'), 'data');
 
     await waitFor(() => {
       const url = fetchMock.mock.calls[fetchMock.mock.calls.length - 1][0];
@@ -149,10 +155,12 @@ describe('<GcpResourcePicker />', () => {
 
     renderPicker();
 
-    await userEvent.click(screen.getByRole('textbox'));
+    await userEvent.click(screen.getByRole('combobox'));
     await userEvent.click(await screen.findByText('My Project One'));
 
-    expect(onChange).toHaveBeenCalledWith('my-proj-1');
+    await waitFor(() =>
+      expect(onChange).toHaveBeenCalledWith('my-proj-1'),
+    );
   });
 
   it('shows the stored value, upgrading to its label once results load', async () => {
@@ -160,7 +168,7 @@ describe('<GcpResourcePicker />', () => {
 
     renderPicker({ formData: 'my-proj-1' });
 
-    const input = screen.getByRole('textbox') as HTMLInputElement;
+    const input = screen.getByRole('combobox') as HTMLInputElement;
     await waitFor(() => expect(input.value).toBe('My Project One'));
   });
 

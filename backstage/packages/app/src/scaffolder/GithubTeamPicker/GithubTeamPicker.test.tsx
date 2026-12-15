@@ -36,6 +36,12 @@ const mockIdentityApi: IdentityApi = {
     signOut: () => Promise.resolve(),
 };
 
+// jsdom doesn't implement Element.scrollTo, which react-aria calls when it
+// scrolls the focused option into view.
+beforeAll(() => {
+    Element.prototype.scrollTo = jest.fn();
+});
+
 describe('<GithubTeamPicker />', () => {
     let entities: Entity[];
     const onChange = jest.fn();
@@ -197,5 +203,39 @@ describe('<GithubTeamPicker />', () => {
             expect(group1Elem).toBeInTheDocument();
             expect(group2Elem).toBeInTheDocument();
         });
+    });
+
+    it('should call onChange with the humanized ref of the selected team', async () => {
+        catalogApi.getEntities.mockResolvedValue({
+            items: entities.slice(0, 2),
+        });
+        const props = {
+            onChange,
+            schema,
+            required,
+        } as unknown as FieldProps<string>;
+
+        const { findByRole, getByRole } = render(
+            <TestApiProvider
+                apis={[
+                    [identityApiRef, mockIdentityApi],
+                    [catalogApiRef, catalogApi],
+                    [errorApiRef, mockErrorApi],
+                ]}
+            >
+                <GithubTeamPicker {...props} />
+            </TestApiProvider>,
+        );
+
+        await waitFor(() =>
+            expect(catalogApi.getEntities).toHaveBeenCalledTimes(1),
+        );
+
+        await userEvent.click(getByRole('combobox'));
+        await userEvent.click(await findByRole('option', { name: 'group2' }));
+
+        await waitFor(() =>
+            expect(onChange).toHaveBeenCalledWith('group2'),
+        );
     });
 });

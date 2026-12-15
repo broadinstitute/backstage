@@ -21,14 +21,14 @@
  * `ui:field: GcpResourcePicker`.
  * --------------------------------------------------------------------------
  */
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   useApi,
   googleAuthApiRef,
   errorApiRef,
 } from '@backstage/core-plugin-api';
-import { TextField, FormControl } from '@material-ui/core';
-import { Autocomplete } from '@material-ui/lab';
+import { Combobox } from '@backstage/ui';
+import '../pickerField.css';
 import useDebounce from 'react-use/lib/useDebounce';
 import { GcpResourcePickerProps } from './schema';
 
@@ -264,6 +264,16 @@ export const GcpResourcePicker = (props: GcpResourcePickerProps) => {
     });
   }, [formData, result.options]);
 
+  // With a controlled `inputValue`, Combobox does not write the selected
+  // option's label into the input itself (MUI's Autocomplete did), so mirror
+  // it here whenever the selection or its label changes.
+  const selectedLabel = selected?.label;
+  useEffect(() => {
+    if (selectedLabel !== undefined) {
+      setInputValue(selectedLabel);
+    }
+  }, [selectedLabel]);
+
   // Debounce the typed input so we don't fire a request per keystroke.
   useDebounce(() => setQuery(inputValue), 300, [inputValue]);
 
@@ -324,12 +334,39 @@ export const GcpResourcePicker = (props: GcpResourcePickerProps) => {
     errorApi,
   ]);
 
-  const updateChange = (
-    _: React.ChangeEvent<{}>,
-    option: GcpResourceOption | null,
-  ) => {
-    setSelected(option);
-    onChange(option?.value ?? '');
+  // The selected option must be present in `options` for Combobox to resolve
+  // `selectedKey`, even when the current search results no longer include it.
+  const comboboxOptions = useMemo(() => {
+    const items = result.options.map(option => ({
+      id: option.value,
+      label: option.label,
+      description: option.secondary,
+    }));
+    if (selected && !items.some(item => item.id === selected.value)) {
+      items.unshift({
+        id: selected.value,
+        label: selected.label,
+        description: selected.secondary,
+      });
+    }
+    return items;
+  }, [result.options, selected]);
+
+  const updateChange = (key: React.Key | null) => {
+    const option =
+      key === null
+        ? null
+        : comboboxOptions.find(item => item.id === String(key)) ?? null;
+    setSelected(
+      option
+        ? {
+            label: option.label,
+            secondary: option.description ?? '',
+            value: option.id,
+          }
+        : null,
+    );
+    onChange(option?.id ?? '');
   };
 
   const noun = resourceType === 'folder' ? 'folder' : 'project';
@@ -339,52 +376,24 @@ export const GcpResourcePicker = (props: GcpResourcePickerProps) => {
     : description;
 
   return (
-    <FormControl
-      margin="normal"
-      required={required}
-      error={rawErrors?.length > 0}
-    >
-      <Autocomplete
-        id="GcpResourcePicker"
-        options={result.options}
-        value={selected}
-        loading={loading}
-        onChange={updateChange}
-        onInputChange={(_, newInput) => setInputValue(newInput)}
-        getOptionLabel={option => option.label}
-        getOptionSelected={(option, val) => option.value === val.value}
-        // Disable client-side filtering — results are already filtered by the
-        // Resource Manager search query on the server.
-        filterOptions={x => x}
-        renderOption={option => (
-          <div>
-            <div>{option.label}</div>
-            <div style={{ fontSize: '0.75rem', opacity: 0.7 }}>
-              {option.secondary}
-            </div>
-          </div>
-        )}
-        noOptionsText={
-          query
-            ? `No ${noun}s match "${query}"`
-            : `Start typing to search ${noun}s`
-        }
-        renderInput={params => (
-          <TextField
-            {...params}
-            label={title ?? `GCP ${noun}`}
-            margin="dense"
-            required={required}
-            helperText={helperText}
-            variant="outlined"
-            FormHelperTextProps={{
-              margin: 'dense',
-              style: { marginLeft: 0 },
-            }}
-          />
-        )}
-      />
-    </FormControl>
+    <Combobox
+      className="scaffolder-picker"
+      options={comboboxOptions}
+      selectedKey={selected?.value ?? null}
+      onSelectionChange={updateChange}
+      // Results are already filtered by the Resource Manager search query on
+      // the server, so don't filter again client-side.
+      search={{
+        mode: 'server',
+        inputValue,
+        onInputChange: setInputValue,
+      }}
+      loading={{ state: loading ? 'loading' : 'idle' }}
+      label={title ?? `GCP ${noun}`}
+      description={helperText}
+      isRequired={required}
+      isInvalid={rawErrors?.length > 0}
+      placeholder={`Start typing to search ${noun}s`}
+    />
   );
 };
-
