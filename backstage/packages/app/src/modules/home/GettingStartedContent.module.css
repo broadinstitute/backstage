@@ -21,8 +21,18 @@
 }
 
 .linkIcon {
+  display: grid;
+  place-content: center;
   flex-shrink: 0;
-  color: var(--bui-fg-info);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: var(--accent);
+  background-color: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+.linkRow:hover .linkIcon {
+  background-color: color-mix(in srgb, var(--accent) 26%, transparent);
 }
 
 .linkLabel {

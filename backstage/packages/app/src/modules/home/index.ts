@@ -23,3 +23,5 @@ export const homeModule = createFrontendModule({
     pluginId: 'home',
     extensions: [gettingStartedWidget],
 });
+
+export { homeIconsModule } from './icons';

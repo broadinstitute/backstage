@@ -59,6 +59,7 @@ app:
           # 12-column grid. `component` is the widget's component name (not its
           # extension id); height/width are in grid rows/columns.
           defaultConfig:
+            # Top band: search plus clocks.
             - component: HomePageSearchBar
               column: 0
               row: 0
@@ -70,31 +71,38 @@ app:
               row: 0
               width: 4
               height: 2
+            # Middle band: three equal columns, 8 rows (60px each) tall.
             - component: HomePageGettingStarted
               column: 0
               row: 2
-              width: 6
-              height: 6
+              width: 4
+              height: 8
             - component: HomePageToolkit
-              column: 6
+              column: 4
               row: 2
-              width: 6
-              height: 6
+              width: 4
+              height: 8
+            - component: HomePageFeaturedTemplates
+              column: 8
+              row: 2
+              width: 4
+              height: 8
+            # Bottom band: personal activity.
             - component: HomePageStarredEntities
               column: 0
               row: 10
               width: 4
-              height: 4
+              height: 6
             - component: HomePageMostVisited
               column: 4
               row: 10
               width: 4
-              height: 4
+              height: 6
             - component: HomePageRecentlyVisited
               column: 8
               row: 10
               width: 4
-              height: 4
+              height: 6
     # Feed the Most Visited / Recently Visited widgets.
     - api:home/visits: true
     - app-root-element:home/visit-listener: true
@@ -113,25 +121,32 @@ app:
               timeZone: Asia/Tokyo
     - home-page-widget:home/toolkit:
         config:
+          # `broad:*` icons are registered in packages/app/src/modules/home/icons.tsx.
           tools:
             - label: Broad Institute
               url: https://github.com/broadinstitute
-              icon: github
+              icon: broad:github
             - label: ServiceNow
               url: https://broad.service-now.com/esc?id=ec_pro_dashboard
-              icon: help
+              icon: broad:servicenow
             - label: Netbox
               url: https://netbox.broadinstitute.org/
-              icon: dashboard
+              icon: broad:netbox
             - label: DNS, DHCP, IPAM (DDI)
               url: https://ddi.broadinstitute.org/
-              icon: dashboard
+              icon: broad:ddi
             - label: Grafana (DevNull)
               url: https://grafana-devnull.broadinstitute.org/
-              icon: dashboard
+              icon: broad:grafana
             - label: No Cost Training (Google)
               url: https://www.cloudskillsboost.google/
-              icon: dashboard
+              icon: broad:training
+    # Shows templates tagged `recommended` (the same tag as the Recommended
+    # group on the Create page).
+    - home-page-widget:scaffolder/featured-templates:
+        config:
+          title: Recommended Templates
+          tag: recommended
     # Not wanted on the home page.
     - home-page-widget:home/random-joke: false
 

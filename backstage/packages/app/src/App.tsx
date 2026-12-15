@@ -6,7 +6,7 @@ import { SignInPage } from '@backstage/core-components';
 import { scaffolderModule } from './modules/scaffolder';
 import skillExchangePlugin from '@spotify/backstage-plugin-skill-exchange/alpha';
 import soundcheckPlugin from '@spotify/backstage-plugin-soundcheck/alpha';
-import { homeModule } from './modules/home';
+import { homeIconsModule, homeModule } from './modules/home';
 import githubPullRequestsBoardPlugin from '@backstage-community/plugin-github-pull-requests-board/alpha';
 import {
     createFrontendModule,
@@ -109,6 +109,7 @@ const app = createApp({
         pagerDutyPlugin,
         homePlugin,
         homeModule,
+        homeIconsModule,
         searchPlugin,
         techdocsPlugin,
         techdocsAddonsModule,
