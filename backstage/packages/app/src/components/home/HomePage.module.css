@@ -1,0 +1,102 @@
+/* BUI-native styling for the home page, using --bui-* design tokens. */
+
+.page {
+  padding-block: var(--bui-space-6);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bui-space-4);
+  margin-bottom: var(--bui-space-6);
+}
+
+.clocks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bui-space-6);
+}
+
+.clock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.clockLabel {
+  font-size: var(--bui-font-size-2);
+  color: var(--bui-fg-secondary);
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--bui-space-6);
+  padding: var(--bui-space-10) var(--bui-space-6);
+  border-radius: var(--bui-radius-4);
+  background: linear-gradient(
+    135deg,
+    var(--bui-bg-neutral-1) 0%,
+    var(--bui-bg-app) 100%
+  );
+  border: 1px solid var(--bui-border-1);
+  text-align: center;
+}
+
+.logo {
+  width: auto;
+  height: 100px;
+}
+
+.logoPath {
+  fill: #7df3e1;
+}
+
+.searchForm {
+  width: 100%;
+  max-width: 60vw;
+}
+
+.linkList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bui-space-1);
+}
+
+.linkRow {
+  display: flex;
+  align-items: center;
+  gap: var(--bui-space-3);
+  padding: var(--bui-space-2) var(--bui-space-3);
+  border-radius: var(--bui-radius-2);
+  color: var(--bui-fg-primary);
+  text-decoration: none;
+  transition: background-color 0.15s ease-in-out;
+}
+
+.linkRow:hover {
+  background-color: var(--bui-bg-neutral-2);
+  text-decoration: none;
+}
+
+.linkIcon {
+  flex-shrink: 0;
+  color: var(--bui-fg-info);
+}
+
+.linkLabel {
+  flex: 1;
+  min-width: 0;
+}
+
+.linkChevron {
+  flex-shrink: 0;
+  color: var(--bui-fg-disabled);
+}
+
+.fullHeight {
+  height: 100%;
+}

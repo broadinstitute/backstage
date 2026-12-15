@@ -1,130 +1,47 @@
-import {
-    HomePageCompanyLogo,
-    TemplateBackstageLogo,
-    HomePageStarredEntities,
-    HomePageToolkit,
-    HomePageTopVisited,
-    HomePageRecentlyVisited,
-    WelcomeTitle,
-    HeaderWorldClock,
-    ClockConfig,
-} from '@backstage/plugin-home';
-import {
-    Content,
-    Page,
-    InfoCard,
-    Header,
-    Link,
-} from '@backstage/core-components';
-import {
-    Box,
-    Divider,
-    Paper,
-    makeStyles,
-} from '@material-ui/core';
-
-import { searchPlugin } from '@backstage/plugin-search';
-import { SearchContextProvider } from '@backstage/plugin-search-react';
-import { useRouteRef } from '@backstage/core-plugin-api';
-import React from 'react';
-import { SupportButton } from '@backstage/core-components';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { tools, useLogoStyles } from './shared';
 import {
-    RiArrowRightSLine as ChevronRightIcon,
-    RiBookOpenLine as MenuBookIcon,
+    identityApiRef,
+    useApi,
+    useRouteRef,
+} from '@backstage/core-plugin-api';
+import { SupportButton } from '@backstage/core-components';
+import {
+    HomePageRecentlyVisited,
+    HomePageStarredEntities,
+    HomePageTopVisited,
+    TemplateBackstageLogo,
+} from '@backstage/plugin-home';
+import { searchPlugin } from '@backstage/plugin-search';
+import {
+    Card,
+    CardBody,
+    CardHeader,
+    Container,
+    Grid,
+    Link,
+    SearchField,
+    Text,
+} from '@backstage/ui';
+import {
+    RiArrowRightSLine,
+    RiBookOpenLine,
 } from '@remixicon/react';
-import { Text, Grid, SearchField } from '@backstage/ui';
+import { tools } from './shared';
+import styles from './HomePage.module.css';
 
 export default {
     title: 'Backstage Home Page',
 };
 
-// Retained as MUI makeStyles: relies on theme.palette/shadows/shape tokens.
-const useStyles = makeStyles(theme => ({
-    hero: {
-        borderRadius: theme.shape.borderRadius * 2,
-        background: `linear-gradient(135deg, ${theme.palette.background.paper} 0%, ${theme.palette.background.default} 100%)`,
-        padding: theme.spacing(5, 3),
-        marginBottom: theme.spacing(4),
-        textAlign: 'center',
-    },
-    searchForm: {
-        maxWidth: '60vw',
-        width: '100%',
-        margin: '0 auto',
-    },
-    supportButton: {
-        '& button': {
-            color: theme.palette.common.white,
-            backgroundColor: theme.palette.primary.main,
-            '&:hover': {
-                backgroundColor: theme.palette.primary.dark,
-            },
-        },
-    },
-    sectionTitle: {
-        fontWeight: 600,
-        marginBottom: theme.spacing(2),
-        marginTop: theme.spacing(1),
-    },
-    panel: {
-        height: '100%',
-    },
-    docsList: {
-        padding: 0,
-    },
-    docsListItem: {
-        display: 'flex',
-        alignItems: 'center',
-        gap: theme.spacing(1.5),
-        padding: theme.spacing(1, 1.5),
-        color: 'inherit',
-        textDecoration: 'none',
-        borderRadius: theme.shape.borderRadius,
-        transition: 'background-color 0.15s ease-in-out',
-        '&:hover': {
-            backgroundColor: theme.palette.action.hover,
-            textDecoration: 'none',
-        },
-    },
-    docsIcon: {
-        flexShrink: 0,
-        color: theme.palette.primary.main,
-    },
-    docsLabel: {
-        flex: 1,
-    },
-    docsChevron: {
-        flexShrink: 0,
-        color: theme.palette.action.disabled,
-    },
-}));
+type ClockConfig = { label: string; timeZone: string };
 
 const clockConfigs: ClockConfig[] = [
-    {
-        label: 'NYC',
-        timeZone: 'America/New_York',
-    },
-    {
-        label: 'UTC',
-        timeZone: 'UTC',
-    },
-    {
-        label: 'STO',
-        timeZone: 'Europe/Stockholm',
-    },
-    {
-        label: 'TYO',
-        timeZone: 'Asia/Tokyo',
-    },
+    { label: 'NYC', timeZone: 'America/New_York' },
+    { label: 'UTC', timeZone: 'UTC' },
+    { label: 'STO', timeZone: 'Europe/Stockholm' },
+    { label: 'TYO', timeZone: 'Asia/Tokyo' },
 ];
-
-const timeFormat: Intl.DateTimeFormatOptions = {
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-};
 
 const gettingStartedLinks = [
     {
@@ -157,117 +74,206 @@ const gettingStartedLinks = [
     },
 ];
 
+const formatTime = (timeZone: string, now: Date) =>
+    new Intl.DateTimeFormat('en-GB', {
+        timeZone,
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+    }).format(now);
+
+/** World clocks, refreshed every second. */
+const Clocks = () => {
+    const [now, setNow] = useState(() => new Date());
+    useEffect(() => {
+        const id = setInterval(() => setNow(new Date()), 1000);
+        return () => clearInterval(id);
+    }, []);
+
+    return (
+        <div className={styles.clocks}>
+            {clockConfigs.map(({ label, timeZone }) => (
+                <div key={label} className={styles.clock}>
+                    <span className={styles.clockLabel}>{label}</span>
+                    <time dateTime={now.toISOString()}>
+                        <Text variant="body-medium" weight="bold">
+                            {formatTime(timeZone, now)}
+                        </Text>
+                    </time>
+                </div>
+            ))}
+        </div>
+    );
+};
+
+const getGreeting = (now: Date) => {
+    const hour = now.getHours();
+    if (hour < 12) return 'Good morning';
+    if (hour < 18) return 'Good afternoon';
+    return 'Good evening';
+};
+
+/** "Good morning, Alaric" using the signed-in user's profile. */
+const Greeting = () => {
+    const identityApi = useApi(identityApiRef);
+    const [name, setName] = useState<string>();
+
+    useEffect(() => {
+        let cancelled = false;
+        identityApi
+            .getProfileInfo()
+            .then(profile => {
+                if (!cancelled) {
+                    setName(profile.displayName?.split(' ')[0]);
+                }
+            })
+            .catch(() => {
+                // The greeting still renders without a name.
+            });
+        return () => {
+            cancelled = true;
+        };
+    }, [identityApi]);
+
+    const greeting = getGreeting(new Date());
+    return (
+        <Text variant="title-large" as="h1">
+            {name ? `${greeting}, ${name}` : greeting}
+        </Text>
+    );
+};
+
 export const HomePage = () => {
-    const classes = useStyles();
-    const { svg, path, container } = useLogoStyles();
     const searchRouteRef = useRouteRef(searchPlugin.routes.root);
     const navigate = useNavigate();
 
     const handleSearchSubmit = (query: string) => {
-        const searchUrl = `${searchRouteRef()}?query=${encodeURIComponent(query)}`;
-        navigate(searchUrl);
+        navigate(`${searchRouteRef()}?query=${encodeURIComponent(query)}`);
     };
 
     return (
-        <SearchContextProvider>
-            <Page themeId="home">
-                <Header title={<WelcomeTitle />} pageTitleOverride="Home">
-                    <HeaderWorldClock
-                        clockConfigs={clockConfigs}
-                        customTimeFormat={timeFormat}
-                    />
-                    <Box className={classes.supportButton}>
-                        <SupportButton />
-                    </Box>
-                </Header>
-                <Content>
-                    <Grid.Root columns="12" gap="6">
-                        <Grid.Item colSpan="12">
-                            <Box className={classes.hero}>
-                                <HomePageCompanyLogo
-                                    className={container}
-                                    logo={
-                                        <TemplateBackstageLogo
-                                            classes={{ svg, path }}
-                                        />
+        <Container className={styles.page}>
+            <header className={styles.header}>
+                <Greeting />
+                <Clocks />
+                <SupportButton />
+            </header>
+
+            <Grid.Root columns="12" gap="6">
+                <Grid.Item colSpan="12">
+                    <section className={styles.hero}>
+                        <TemplateBackstageLogo
+                            classes={{
+                                svg: styles.logo,
+                                path: styles.logoPath,
+                            }}
+                        />
+                        <form
+                            className={styles.searchForm}
+                            role="search"
+                            onSubmit={e => e.preventDefault()}
+                        >
+                            <SearchField
+                                name="query"
+                                aria-label="Search"
+                                placeholder="Search"
+                                size="medium"
+                                onSubmit={query => {
+                                    if (query) {
+                                        handleSearchSubmit(query);
                                     }
-                                />
-                                <form
-                                    onSubmit={e => e.preventDefault()}
-                                    className={classes.searchForm}
-                                >
-                                    <SearchField
-                                        name="query"
-                                        aria-label="Search"
-                                        placeholder="Search"
-                                        size="medium"
-                                        onSubmit={query => {
-                                            if (query) {
-                                                handleSearchSubmit(query);
-                                            }
-                                        }}
-                                    />
-                                </form>
-                            </Box>
-                        </Grid.Item>
+                                }}
+                            />
+                        </form>
+                    </section>
+                </Grid.Item>
 
-                        <Grid.Item colSpan={{ initial: '12', md: '6' }}>
-                            <InfoCard
-                                title="Getting Started Documentation"
-                                className={classes.panel}
+                <Grid.Item colSpan={{ initial: '12', md: '6' }}>
+                    <Card className={styles.fullHeight}>
+                        <CardHeader>
+                            <Text variant="title-small" as="h2">
+                                Getting Started Documentation
+                            </Text>
+                        </CardHeader>
+                        <CardBody>
+                            <nav
+                                className={styles.linkList}
+                                aria-label="Getting started documentation"
                             >
-                                <div className={classes.docsList}>
-                                    {gettingStartedLinks.map(link => (
-                                        <Link
-                                            key={link.href}
-                                            to={link.href}
-                                            className={classes.docsListItem}
-                                        >
-                                            <MenuBookIcon
-                                                size={20}
-                                                className={classes.docsIcon}
-                                            />
-                                            <span className={classes.docsLabel}>
-                                                {link.label}
-                                            </span>
-                                            <ChevronRightIcon
-                                                size={16}
-                                                className={classes.docsChevron}
-                                            />
-                                        </Link>
-                                    ))}
-                                </div>
-                            </InfoCard>
-                        </Grid.Item>
+                                {gettingStartedLinks.map(link => (
+                                    <Link
+                                        key={link.href}
+                                        href={link.href}
+                                        className={styles.linkRow}
+                                    >
+                                        <RiBookOpenLine
+                                            size={20}
+                                            className={styles.linkIcon}
+                                        />
+                                        <span className={styles.linkLabel}>
+                                            {link.label}
+                                        </span>
+                                        <RiArrowRightSLine
+                                            size={16}
+                                            className={styles.linkChevron}
+                                        />
+                                    </Link>
+                                ))}
+                            </nav>
+                        </CardBody>
+                    </Card>
+                </Grid.Item>
 
-                        <Grid.Item colSpan={{ initial: '12', md: '6' }}>
-                            <Paper variant="outlined" className={classes.panel}>
-                                <Box p={2}>
-                                    <Text variant="title-small" as="h6" className={classes.sectionTitle}>
-                                        Quick Links
-                                    </Text>
-                                    <HomePageToolkit tools={tools} />
-                                </Box>
-                            </Paper>
-                        </Grid.Item>
+                <Grid.Item colSpan={{ initial: '12', md: '6' }}>
+                    <Card className={styles.fullHeight}>
+                        <CardHeader>
+                            <Text variant="title-small" as="h2">
+                                Quick Links
+                            </Text>
+                        </CardHeader>
+                        <CardBody>
+                            <nav
+                                className={styles.linkList}
+                                aria-label="Quick links"
+                            >
+                                {tools.map(tool => (
+                                    <Link
+                                        key={tool.url}
+                                        href={tool.url}
+                                        className={styles.linkRow}
+                                    >
+                                        <span className={styles.linkIcon}>
+                                            {tool.icon}
+                                        </span>
+                                        <span className={styles.linkLabel}>
+                                            {tool.label}
+                                        </span>
+                                        <RiArrowRightSLine
+                                            size={16}
+                                            className={styles.linkChevron}
+                                        />
+                                    </Link>
+                                ))}
+                            </nav>
+                        </CardBody>
+                    </Card>
+                </Grid.Item>
 
-                        <Grid.Item colSpan="12">
-                            <Divider />
-                        </Grid.Item>
-
-                        <Grid.Item colSpan={{ initial: '12', md: '6' }}>
-                            <HomePageStarredEntities />
-                        </Grid.Item>
-                        <Grid.Item colSpan={{ initial: '12', md: '6' }}>
-                            <HomePageTopVisited />
-                        </Grid.Item>
-                        <Grid.Item colSpan={{ initial: '12', md: '6' }}>
-                            <HomePageRecentlyVisited />
-                        </Grid.Item>
-                    </Grid.Root>
-
-                </Content>
-            </Page>
-        </SearchContextProvider>
+                {/*
+                  The starred, most-visited and recently-visited widgets come
+                  from @backstage/plugin-home and are still MUI internally;
+                  they sit in BUI grid cells until the plugin ships BUI ones.
+                */}
+                <Grid.Item colSpan={{ initial: '12', md: '6' }}>
+                    <HomePageStarredEntities />
+                </Grid.Item>
+                <Grid.Item colSpan={{ initial: '12', md: '6' }}>
+                    <HomePageTopVisited />
+                </Grid.Item>
+                <Grid.Item colSpan={{ initial: '12', md: '6' }}>
+                    <HomePageRecentlyVisited />
+                </Grid.Item>
+            </Grid.Root>
+        </Container>
     );
 };

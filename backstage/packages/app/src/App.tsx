@@ -75,6 +75,8 @@ const homeModuleOverrides = createFrontendModule({
             params: {
                 path: '/',
                 routeRef: homePlugin.routes.root,
+                // HomePage renders its own BUI header, so skip the shell's.
+                noHeader: true,
                 loader: async () => <HomePage />,
             },
         }),

@@ -16,30 +16,11 @@
 
 import React from 'react';
 import { TemplateBackstageLogoIcon } from '@backstage/plugin-home';
-import { makeStyles } from '@material-ui/core/styles';
 import {
-    Content,
-    Page,
-    InfoCard,
-    GitHubIcon,
-    HelpIcon,
-    DashboardIcon,
-    Header,
-} from '@backstage/core-components';
-
-// Retained as MUI makeStyles: passed to TemplateBackstageLogo `classes` and uses theme.spacing.
-export const useLogoStyles = makeStyles(theme => ({
-    container: {
-        margin: theme.spacing(5, 0),
-    },
-    svg: {
-        width: 'auto',
-        height: 100,
-    },
-    path: {
-        fill: '#7df3e1',
-    },
-}));
+    RiDashboardLine,
+    RiGithubLine,
+    RiQuestionLine,
+} from '@remixicon/react';
 
 export const tools = [
     {
@@ -50,31 +31,31 @@ export const tools = [
     {
         url: 'https://github.com/broadinstitute',
         label: 'Broad Institute',
-        icon: <GitHubIcon />,
+        icon: <RiGithubLine size={20} />,
     },
     {
         url: 'https://broad.service-now.com/esc?id=ec_pro_dashboard',
         label: 'ServiceNow',
-        icon: <HelpIcon />,
+        icon: <RiQuestionLine size={20} />,
     },
     {
         url: 'https://netbox.broadinstitute.org/',
         label: 'Netbox',
-        icon: <DashboardIcon />,
+        icon: <RiDashboardLine size={20} />,
     },
     {
         url: 'https://ddi.broadinstitute.org/',
         label: 'DNS, DHCP, IPAM (DDI)',
-        icon: <DashboardIcon />,
+        icon: <RiDashboardLine size={20} />,
     },
     {
         url: 'https://grafana-devnull.broadinstitute.org/',
         label: 'Grafana (DevNull)',
-        icon: <DashboardIcon />,
+        icon: <RiDashboardLine size={20} />,
     },
     {
         url: 'https://www.cloudskillsboost.google/',
         label: 'No Cost Training (Google)',
-        icon: <DashboardIcon />,
+        icon: <RiDashboardLine size={20} />,
     },
 ];

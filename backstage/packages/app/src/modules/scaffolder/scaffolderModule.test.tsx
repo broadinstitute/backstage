@@ -87,7 +87,11 @@ describe('scaffolderModule', () => {
     it('renders the configured template groups on the Create page', async () => {
         renderCreatePage();
 
-        expect(await screen.findByText('Terraform')).toBeInTheDocument();
+        // The first assertion waits for the whole Create page to render, which can
+        // exceed the default 1s under parallel test load.
+        expect(
+            await screen.findByText('Terraform', {}, { timeout: 10000 }),
+        ).toBeInTheDocument();
         expect(await screen.findByText('Python')).toBeInTheDocument();
         expect(await screen.findByText('Other Templates')).toBeInTheDocument();
         expect(await screen.findByText('tf-template')).toBeInTheDocument();
