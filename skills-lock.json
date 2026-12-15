@@ -22,18 +22,18 @@
       "wellKnownDigest": "sha256:5cab040b07beb566d941c35661d361b217550e76193a4856765586f25ad8428a"
     },
     "mui-to-bui-migration": {
-      "computedHash": "6e4d29ca6b5a9d2e832faf2c666903763458f2083d3bb5ea8e137fc83b445c8e",
+      "computedHash": "0d8565b0ac85957883dd7064e339938c9696f7921baef5a8a262d5931ab4546b",
       "source": "backstage.io",
       "sourceType": "well-known",
       "sourceUrl": "https://backstage.io",
-      "wellKnownDigest": "sha256:e9afca431e3ad64ae51017c08596659a80b7fde62c50965d9a29f0718eb5ab3e"
+      "wellKnownDigest": "sha256:63a75d1b1af02c97cfb38b1f29a41074c60b913e59c59eec6b56b0ac414bec29"
     },
     "new-frontend-system-migration": {
-      "computedHash": "7e80517b4a6b97a4aef716f7dddf5dd3da3fe4aca0bf533eb03b6b6151955fbc",
+      "computedHash": "c5f197628ad8a580d540b7341430e8386e66ec3a4395c8a8c58df94de0ed7a15",
       "source": "backstage.io",
       "sourceType": "well-known",
       "sourceUrl": "https://backstage.io",
-      "wellKnownDigest": "sha256:3f2af7d889bab1b70f99930134fd6ac17a0548bafe60a65fa12868b28efb6a21"
+      "wellKnownDigest": "sha256:993f691c79b182a0613871e5dc82e458a1a8034a6115bc80ebae3940946e7db5"
     },
     "onboard-to-openapi-server": {
       "computedHash": "70ed0f816e49ab9e07af3ac9623a856a683783555b0663dfcbbaa5292cee3ca7",
