@@ -4,7 +4,10 @@
 
 This Backstage app uses the new frontend system. Frontend plugins are registered
 in the app feature list in `backstage/packages/app/src/App.tsx` using alpha
-plugin exports and `createFrontendModule` overrides where needed.
+plugin exports and `createFrontendModule` overrides where needed. Our custom
+scaffolder form fields are registered in
+`backstage/packages/app/src/modules/scaffolder` (see
+[Software Templates](templates.md#custom-field-extensions)).
 
 ## Plugin Databases
 
@@ -77,8 +80,10 @@ annotations:
 
 #### Roadie Plugins and Modules
 
-- HTTP Request Field for Scaffolder: Adds a custom scaffolder field that can
-  load values from HTTP APIs.
+- HTTP Request Field for Scaffolder: Not installed. The frontend package has no
+  new frontend system support yet, so we keep a local port of its
+  `SelectFieldFromApi` field (see
+  [Software Templates](templates.md#selectfieldfromapi)).
 - HTTP Request Scaffolder Backend Module: Adds backend support for Roadie HTTP
   request scaffolder actions.
 - Scaffolder Utils Module: Adds helper utilities used by Roadie scaffolder

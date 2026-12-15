@@ -1,7 +1,41 @@
 # Recent Release Updates
 
 This document tracks significant updates and new features added to our Backstage
-instance from recent Spotify plugin releases.
+instance, including Backstage core upgrades and recent Spotify plugin releases.
+
+## December 2026 (Backstage v1.57.4) Upgrade
+
+Backstage was upgraded from 1.55.3 to 1.57.4. Along with the upgrade, the Create
+page moved fully onto the new frontend system.
+
+### Scaffolder moved to the new frontend system
+
+- The Create page now uses the stock scaffolder page. The legacy
+  `<ScaffolderPage>` override in `App.tsx` was removed.
+- Template groups (Recommended, Terraform, Python) are now configured in
+  `app-config.yaml` under `app.extensions` -> `sub-page:scaffolder/templates`
+  instead of `scaffolder.groups`. Templates that match no group appear under
+  **Other**.
+- Our custom form fields (`GithubTeamPicker`, `GoogleAccessToken`,
+  `GcpResourcePicker`, `GcpBillingAccountPicker`, `SelectFieldFromApi`) are now
+  registered with `FormFieldBlueprint` in `packages/app/src/modules/scaffolder`.
+  Field names and `ui:options` are unchanged, so existing templates keep
+  working.
+- `SelectFieldFromApi` is now a local port of the Roadie field, which has no new
+  frontend system support yet. The Roadie `oauth` option is not supported. See
+  [#440](https://github.com/broadinstitute/backstage/issues/440).
+
+See [Software Templates](templates.md#custom-field-extensions) for details.
+
+### Action items
+
+1. **Template authors**: check that templates using `SelectFieldFromApi` (for
+   example the PagerDuty escalation policy picker) still load their options, and
+   tell us if one uses the `oauth` option.
+2. **Maintainers**: the Create page layout and template groups now come from the
+   native page, so report anything that looks different. The migration from MUI
+   to Backstage UI is tracked in
+   [#441](https://github.com/broadinstitute/backstage/issues/441).
 
 ## September 2025 (v.1.43.0) Updates
 
@@ -111,5 +145,5 @@ entity references).
 
 ---
 
-_Last Updated: October 2025_ _Source:
+_Last Updated: December 2026_ _Source:
 [Spotify Plugins for Backstage Release Notes - September 2025](https://backstage.spotify.com/release-notes/#2025-09-18)_

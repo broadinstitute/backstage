@@ -20,6 +20,27 @@ tag to be added to the template. Otherwise other folks will only see templates
 that are owned by them, and templates with the `recommended` or `production`
 tags.
 
+### Template groups on the Create page
+
+The Create page groups templates by tag: **Recommended**, **Terraform** and
+**Python**. Templates that match none of the groups appear under **Other**. The
+groups are configured in `backstage/app-config.yaml` under `app.extensions`, on
+the `sub-page:scaffolder/templates` extension. Each group has a `title` and a
+`filter` predicate (see
+[@backstage/filter-predicates](https://github.com/backstage/backstage/tree/master/packages/filter-predicates)):
+
+```yaml
+app:
+  extensions:
+    - sub-page:scaffolder/templates:
+        config:
+          groups:
+            - title: Terraform
+              filter:
+                metadata.tags:
+                  $contains: terraform
+```
+
 ### Local Development of Software Templates
 
 Our software templates are stored in a
@@ -138,21 +159,53 @@ parameters:
 
 ## Custom Field Extensions
 
-Besides Roadie's
-[picker from API source](https://roadie.io/docs/scaffolder/scaffolder-parameters/#picker-from-external-api-source),
-we maintain two custom Scaffolder field extensions for working with GCP, adapted
-from the patterns in
+We maintain five custom Scaffolder form fields. They are registered through the
+new frontend system (`FormFieldBlueprint` from
+`@backstage/plugin-scaffolder-react/alpha`) in one module,
+`packages/app/src/modules/scaffolder/index.ts`, and the code for each lives
+under `packages/app/src/scaffolder/`. Templates reference them by name with
+`ui:field`.
+
+| `ui:field`                | What it does                                                 |
+| ------------------------- | ------------------------------------------------------------ |
+| `SelectFieldFromApi`      | Dropdown filled from a Backstage backend API (see below)     |
+| `GithubTeamPicker`        | Pick one of the signed-in user's catalog groups              |
+| `GoogleAccessToken`       | Hidden field that passes the user's Google token as a secret |
+| `GcpResourcePicker`       | Pick a GCP project or folder                                 |
+| `GcpBillingAccountPicker` | Pick a GCP billing account                                   |
+
+The GCP fields were adapted from the patterns in
 [datolabs-io/backstage-plugins](https://github.com/datolabs-io/backstage-plugins).
-Both live under `packages/app/src/scaffolder/` and are registered in
-`packages/app/src/App.tsx`. They rely on the `additionalScopes` already
-configured for the `google` auth provider in `app-config.production.yaml`
+They rely on the `additionalScopes` already configured for the `google` auth
+provider in `app-config.production.yaml`
 (`https://www.googleapis.com/auth/cloud-platform`), which is why they only work
 for users who sign in with Google.
 
-They are commonly used together: `GcpResourcePicker` lets the user pick a
-project or folder, and `GoogleAccessToken` forwards that same user's credentials
-to a backend action so it can act on GCP as them instead of as a service
-account.
+To add a field, create the component and a `FormFieldBlueprint.make({...})`
+extension (copy `GcpResourcePicker/extensions.ts`), then add it to the
+`scaffolderModule` extensions list.
+
+### SelectFieldFromApi
+
+`ui:field: SelectFieldFromApi` renders a dropdown whose options come from a
+Backstage backend API (for example the PagerDuty escalation policy picker). It
+accepts the same `ui:options` as Roadie's
+[picker from API source](https://roadie.io/docs/scaffolder/scaffolder-parameters/#picker-from-external-api-source)
+(`path`, `params`, `arraySelector`, `valueSelector`, `labelSelector`,
+`labelTemplate`, `successStatusCode`, `title`, `description`, `placeholder`).
+
+This is a local port of the Roadie field, because
+`@roadiehq/plugin-scaffolder-frontend-module-http-request-field` does not yet
+support the new frontend system. The Roadie `oauth` option is **not** ported. We
+plan to switch back to the Roadie package once it does; see
+[#440](https://github.com/broadinstitute/backstage/issues/440).
+
+### GithubTeamPicker
+
+`ui:field: GithubTeamPicker` lists the catalog `Group` entities the signed-in
+user is a member of and writes the selected group's entity ref (for example
+`group:default/my-team`) into the parameter. The label is the group's title, or
+its name if it has none.
 
 ### GoogleAccessToken
 
