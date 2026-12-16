@@ -1,5 +1,19 @@
 import '@testing-library/jest-dom';
 
+// jsdom doesn't implement screen.orientation, which react-aria (via
+// react-aria-components >= 1.22) reads as soon as it is imported.
+if (!window.screen.orientation) {
+    Object.defineProperty(window.screen, 'orientation', {
+        configurable: true,
+        value: {
+            angle: 0,
+            type: 'landscape-primary',
+            addEventListener: () => {},
+            removeEventListener: () => {},
+        },
+    });
+}
+
 // Suppress Material-UI warnings in tests
 const originalError = console.error;
 const originalWarn = console.warn;

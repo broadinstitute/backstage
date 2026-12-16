@@ -47,7 +47,7 @@
   "resolutions": {
     "@types/react": "^18",
     "@types/react-dom": "^18",
-    "react-aria-components": "1.16.0",
+    "react-aria-components": "1.22.0",
     "@react-aria/collections": "3.0.3"
   },
   "prettier": "@backstage/cli/config/prettier",
