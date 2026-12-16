@@ -71,36 +71,38 @@ app:
               row: 0
               width: 4
               height: 2
-            # Middle band: three equal columns, 8 rows (60px each) tall.
-            - component: HomePageGettingStarted
+            # Toolkit: a full-width bar under the search.
+            - component: HomePageToolkit
               column: 0
               row: 2
-              width: 4
-              height: 8
-            - component: HomePageToolkit
-              column: 4
-              row: 2
-              width: 4
+              width: 12
+              height: 3
+            # Middle band: two equal panels filling the row, 8 rows (60px
+            # each) tall.
+            - component: HomePageGettingStarted
+              column: 0
+              row: 5
+              width: 6
               height: 8
             - component: HomePageFeaturedTemplates
-              column: 8
-              row: 2
-              width: 4
+              column: 6
+              row: 5
+              width: 6
               height: 8
             # Bottom band: personal activity.
             - component: HomePageStarredEntities
               column: 0
-              row: 10
+              row: 13
               width: 4
               height: 6
             - component: HomePageMostVisited
               column: 4
-              row: 10
+              row: 13
               width: 4
               height: 6
             - component: HomePageRecentlyVisited
               column: 8
-              row: 10
+              row: 13
               width: 4
               height: 6
     # Feed the Most Visited / Recently Visited widgets.
