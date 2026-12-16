@@ -14,7 +14,7 @@ const RESIZE_OBSERVER_MESSAGES = [
 ];
 
 type DevWindow = Pick<
-  Window,
+  Window & typeof globalThis,
   'ResizeObserver' | 'requestAnimationFrame' | 'addEventListener'
 >;
 
