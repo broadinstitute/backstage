@@ -1,14 +1,4 @@
 import React, { useDeferredValue, useEffect, useMemo, useState } from 'react';
-import {
-    Box,
-    Card,
-    CardContent,
-    Chip,
-    Grid,
-    TextField,
-    Typography,
-    makeStyles,
-} from '@material-ui/core';
 import { Entity, stringifyEntityRef } from '@backstage/catalog-model';
 import {
     CATALOG_FILTER_EXISTS,
@@ -22,36 +12,16 @@ import {
     KUBERNETES_ANNOTATION,
     KUBERNETES_LABEL_SELECTOR_QUERY_ANNOTATION,
 } from '@backstage/plugin-kubernetes-common';
-
-const useStyles = makeStyles(theme => ({
-    page: {
-        padding: theme.spacing(3),
-    },
-    intro: {
-        marginBottom: theme.spacing(3),
-    },
-    search: {
-        marginBottom: theme.spacing(3),
-        maxWidth: 420,
-    },
-    metaRow: {
-        display: 'flex',
-        flexWrap: 'wrap',
-        gap: theme.spacing(1),
-        marginTop: theme.spacing(1.5),
-        marginBottom: theme.spacing(1.5),
-    },
-    linkRow: {
-        marginTop: theme.spacing(2),
-        display: 'flex',
-        gap: theme.spacing(2),
-        alignItems: 'center',
-    },
-    emptyState: {
-        marginTop: theme.spacing(3),
-        padding: theme.spacing(3),
-    },
-}));
+import {
+    Text,
+    Tag,
+    TagGroup,
+    Card,
+    CardBody,
+    Grid,
+    SearchField,
+} from '@backstage/ui';
+import styles from './KubernetesLandingPage.module.css';
 
 type KubernetesEntity = Entity & {
     spec?: {
@@ -70,7 +40,6 @@ const hasKubernetesConfig = (entity: KubernetesEntity) => {
 };
 
 export const KubernetesLandingPage = () => {
-    const classes = useStyles();
     const catalogApi = useApi(catalogApiRef);
     const entityRefLink = useEntityRefLink();
     const [entities, setEntities] = useState<KubernetesEntity[]>([]);
@@ -184,45 +153,43 @@ export const KubernetesLandingPage = () => {
     }
 
     return (
-        <Box className={classes.page}>
-            <Box className={classes.intro}>
-                <Typography variant="h4" gutterBottom>
+        <div className={styles.page}>
+            <div className={styles.intro}>
+                <Text variant="title-x-small" as="h4">
                     Kubernetes
-                </Typography>
-                <Typography variant="body1" paragraph>
+                </Text>
+                <Text variant="body-medium" as="p">
                     Browse catalog entities that expose Kubernetes metadata and
                     jump directly to their Kubernetes tabs.
-                </Typography>
-                <Typography variant="body2" color="textSecondary">
+                </Text>
+                <Text variant="body-small" color="secondary" as="p">
                     Found {entities.length} Kubernetes-enabled
                     {entities.length === 1 ? ' entity' : ' entities'}.
-                </Typography>
-            </Box>
+                </Text>
+            </div>
 
-            <TextField
-                className={classes.search}
-                fullWidth
+            <SearchField
+                className={styles.search}
                 label="Search Kubernetes entities"
                 placeholder="Filter by name, owner, kind, namespace, or annotation"
                 value={query}
-                onChange={event => setQuery(event.target.value)}
-                variant="outlined"
+                onChange={setQuery}
             />
 
             {!filteredEntities.length ? (
-                <Card className={classes.emptyState}>
-                    <CardContent>
-                        <Typography variant="h6" gutterBottom>
+                <Card className={styles.emptyState}>
+                    <CardBody>
+                        <Text variant="title-small" as="h6">
                             No matching entities
-                        </Typography>
-                        <Typography variant="body2" color="textSecondary">
+                        </Text>
+                        <Text variant="body-small" color="secondary" as="p">
                             Adjust the search text or add Kubernetes annotations
                             to catalog entities to surface them here.
-                        </Typography>
-                    </CardContent>
+                        </Text>
+                    </CardBody>
                 </Card>
             ) : (
-                <Grid container spacing={3}>
+                <Grid.Root columns="12" gap="6">
                     {filteredEntities.map(entity => {
                         const entityRef = stringifyEntityRef(entity);
                         const kubernetesPath = `${entityRefLink(entityRef)}/kubernetes`;
@@ -236,76 +203,74 @@ export const KubernetesLandingPage = () => {
                             ];
 
                         return (
-                            <Grid item xs={12} md={6} lg={4} key={entityRef}>
+                            <Grid.Item
+                                colSpan={{ initial: '12', md: '6', lg: '4' }}
+                                key={entityRef}
+                            >
                                 <Card>
-                                    <CardContent>
-                                        <Typography variant="h6" gutterBottom>
+                                    <CardBody>
+                                        <Text variant="title-small" as="h6">
                                             <EntityRefLink
                                                 entityRef={entityRef}
                                             />
-                                        </Typography>
-
-                                        <Box className={classes.metaRow}>
-                                            <Chip
-                                                label={entity.kind}
-                                                size="small"
-                                            />
-                                            <Chip
-                                                label={
-                                                    entity.metadata.namespace ??
-                                                    'default'
-                                                }
-                                                size="small"
-                                            />
-                                            {entity.spec?.type ? (
-                                                <Chip
-                                                    label={entity.spec.type}
-                                                    size="small"
-                                                />
-                                            ) : null}
-                                            {entity.spec?.owner ? (
-                                                <Chip
-                                                    label={`Owner: ${entity.spec.owner}`}
-                                                    size="small"
-                                                />
-                                            ) : null}
-                                        </Box>
-
+                                        </Text>
+                                        <div className={styles.metaRow}>
+                                            <TagGroup aria-label="Entity metadata">
+                                                <Tag size="small">
+                                                    {entity.kind}
+                                                </Tag>
+                                                <Tag size="small">
+                                                    {entity.metadata
+                                                        .namespace ??
+                                                        'default'}
+                                                </Tag>
+                                                {entity.spec?.type ? (
+                                                    <Tag size="small">
+                                                        {String(
+                                                            entity.spec.type,
+                                                        )}
+                                                    </Tag>
+                                                ) : null}
+                                                {entity.spec?.owner ? (
+                                                    <Tag size="small">
+                                                        {`Owner: ${entity.spec.owner}`}
+                                                    </Tag>
+                                                ) : null}
+                                            </TagGroup>
+                                        </div>
                                         {kubernetesId ? (
-                                            <Typography
-                                                variant="body2"
-                                                color="textSecondary"
-                                                paragraph
+                                            <Text
+                                                variant="body-small"
+                                                color="secondary"
+                                                as="p"
                                             >
                                                 Kubernetes ID: {kubernetesId}
-                                            </Typography>
+                                            </Text>
                                         ) : null}
-
                                         {labelSelector ? (
-                                            <Typography
-                                                variant="body2"
-                                                color="textSecondary"
-                                                paragraph
+                                            <Text
+                                                variant="body-small"
+                                                color="secondary"
+                                                as="p"
                                             >
                                                 Label selector: {labelSelector}
-                                            </Typography>
+                                            </Text>
                                         ) : null}
-
-                                        <Box className={classes.linkRow}>
+                                        <div className={styles.linkRow}>
                                             <Link to={kubernetesPath}>
                                                 Open Kubernetes tab
                                             </Link>
                                             <Link to={entityRefLink(entityRef)}>
                                                 Open entity
                                             </Link>
-                                        </Box>
-                                    </CardContent>
+                                        </div>
+                                    </CardBody>
                                 </Card>
-                            </Grid>
+                            </Grid.Item>
                         );
                     })}
-                </Grid>
+                </Grid.Root>
             )}
-        </Box>
+        </div>
     );
 };

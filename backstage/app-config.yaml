@@ -31,11 +31,17 @@ app:
     # see https://backstage.io/docs/features/software-templates/configuration
     - sub-page:scaffolder/templates:
         config:
+          # Render the template form with BUI field widgets (experimental).
+          enableBackstageUi: true
           groups:
             - title: Recommended
               filter:
                 metadata.tags:
                   $contains: recommended
+            - title: Kubernetes
+              filter:
+                metadata.tags:
+                  $contains: kubernetes
             - title: Terraform
               filter:
                 metadata.tags:
@@ -44,6 +50,107 @@ app:
               filter:
                 metadata.tags:
                   $contains: python
+
+    # Home page: built from the @backstage/plugin-home widgets.
+    # see https://backstage.io/docs/getting-started/homepage
+    - page:home:
+        config:
+          path: /
+          # 12-column grid. `component` is the widget's component name (not its
+          # extension id); height/width are in grid rows/columns.
+          defaultConfig:
+            # Top band: search plus clocks.
+            - component: HomePageSearchBar
+              column: 0
+              row: 0
+              width: 8
+              height: 2
+              deletable: false
+            - component: HomePageWorldClock
+              column: 8
+              row: 0
+              width: 4
+              height: 2
+            # Toolkit: a full-width bar under the search.
+            - component: HomePageToolkit
+              column: 0
+              row: 2
+              width: 12
+              height: 3
+            # Middle band: two equal panels filling the row, 8 rows (60px
+            # each) tall.
+            - component: HomePageGettingStarted
+              column: 0
+              row: 5
+              width: 6
+              height: 8
+            - component: HomePageFeaturedTemplates
+              column: 6
+              row: 5
+              width: 6
+              height: 8
+            # Bottom band: personal activity.
+            - component: HomePageStarredEntities
+              column: 0
+              row: 13
+              width: 4
+              height: 6
+            - component: HomePageMostVisited
+              column: 4
+              row: 13
+              width: 4
+              height: 6
+            - component: HomePageRecentlyVisited
+              column: 8
+              row: 13
+              width: 4
+              height: 6
+    # Feed the Most Visited / Recently Visited widgets.
+    - api:home/visits: true
+    - app-root-element:home/visit-listener: true
+    - home-page-widget:home/world-clock:
+        config:
+          customTimeFormat:
+            hour12: false
+          clockConfigs:
+            - label: 🗽 NYC
+              timeZone: America/New_York
+            - label: 🌍 UTC
+              timeZone: UTC
+            - label: 👑 STO
+              timeZone: Europe/Stockholm
+            - label: 🗼 TYO
+              timeZone: Asia/Tokyo
+    - home-page-widget:home/toolkit:
+        config:
+          # `broad:*` icons are registered in packages/app/src/modules/home/icons.tsx.
+          tools:
+            - label: Broad Institute
+              url: https://github.com/broadinstitute
+              icon: broad:github
+            - label: ServiceNow
+              url: https://broad.service-now.com/esc?id=ec_pro_dashboard
+              icon: broad:servicenow
+            - label: Netbox
+              url: https://netbox.broadinstitute.org/
+              icon: broad:netbox
+            - label: DNS, DHCP, IPAM (DDI)
+              url: https://ddi.broadinstitute.org/
+              icon: broad:ddi
+            - label: Grafana (DevNull)
+              url: https://grafana-devnull.broadinstitute.org/
+              icon: broad:grafana
+            - label: No Cost Training (Google)
+              url: https://www.cloudskillsboost.google/
+              icon: broad:training
+    # Shows templates tagged `recommended` (the same tag as the Recommended
+    # group on the Create page).
+    - home-page-widget:scaffolder/featured-templates:
+        config:
+          title: Recommended Templates
+          tag: recommended
+    # Not wanted on the home page.
+    - home-page-widget:home/random-joke: false
 
 organization:
   name: Broad Institute

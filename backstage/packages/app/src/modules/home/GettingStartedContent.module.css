@@ -1,0 +1,46 @@
+.linkList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bui-space-1);
+}
+
+.linkRow {
+  display: flex;
+  align-items: center;
+  gap: var(--bui-space-3);
+  padding: var(--bui-space-2) var(--bui-space-3);
+  border-radius: var(--bui-radius-2);
+  color: var(--bui-fg-primary);
+  text-decoration: none;
+  transition: background-color 0.15s ease-in-out;
+}
+
+.linkRow:hover {
+  background-color: var(--bui-bg-neutral-2);
+  text-decoration: none;
+}
+
+.linkIcon {
+  display: grid;
+  place-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: var(--accent);
+  background-color: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+.linkRow:hover .linkIcon {
+  background-color: color-mix(in srgb, var(--accent) 26%, transparent);
+}
+
+.linkLabel {
+  flex: 1;
+  min-width: 0;
+}
+
+.linkChevron {
+  flex-shrink: 0;
+  color: var(--bui-fg-disabled);
+}

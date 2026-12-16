@@ -34,8 +34,9 @@ import {
   discoveryApiRef,
   fetchApiRef,
 } from '@backstage/core-plugin-api';
-import { ErrorPanel, Progress, Select } from '@backstage/core-components';
-import { FormControl, FormHelperText } from '@material-ui/core';
+import { ErrorPanel, Progress } from '@backstage/core-components';
+import { Select } from '@backstage/ui';
+import '../pickerField.css';
 import useAsync from 'react-use/lib/useAsync';
 import get from 'lodash/get';
 import sortBy from 'lodash/sortBy';
@@ -160,27 +161,38 @@ export const SelectFieldFromApi = (props: SelectFieldFromApiProps) => {
     return <Progress />;
   }
 
-  return (
-    <FormControl
-      margin="normal"
-      required={props.required}
-      error={(props.rawErrors?.length || 0) > 0 && !formData}
-    >
+  const options = dropDownData.map(item => ({
+    id: item.value,
+    label: item.label,
+  }));
+  const common = {
+    options,
+    placeholder,
+    label: title,
+    description: description || undefined,
+    isRequired: props.required,
+    isInvalid: (props.rawErrors?.length || 0) > 0 && !formData,
+    className: 'scaffolder-picker',
+  };
+
+  if (isArrayField) {
+    return (
       <Select
-        items={dropDownData}
-        selected={formData}
-        placeholder={placeholder}
-        label={title}
-        multiple={isArrayField}
-        onChange={selected =>
-          props.onChange(
-            Array.isArray(selected) && !isArrayField
-              ? undefined
-              : (selected as any),
-          )
-        }
+        {...common}
+        selectionMode="multiple"
+        value={Array.isArray(formData) ? formData : []}
+        onChange={keys => props.onChange(keys.map(String))}
       />
-      <FormHelperText>{description}</FormHelperText>
-    </FormControl>
+    );
+  }
+
+  return (
+    <Select
+      {...common}
+      selectedKey={typeof formData === 'string' ? formData : null}
+      onSelectionChange={key =>
+        props.onChange(key === null ? undefined : String(key))
+      }
+    />
   );
 };

@@ -181,6 +181,12 @@ provider in `app-config.production.yaml`
 (`https://www.googleapis.com/auth/cloud-platform`), which is why they only work
 for users who sign in with Google.
 
+The pickers are built with Backstage UI (`Combobox` / `Select` from
+`@backstage/ui`) and rely on `enableBackstageUi: true` on
+`sub-page:scaffolder/templates` in `app-config.yaml`, which renders the whole
+template form with the BUI theme. Use BUI components in any new field so it
+matches the rest of the form.
+
 To add a field, create the component and a `FormFieldBlueprint.make({...})`
 extension (copy `GcpResourcePicker/extensions.ts`), then add it to the
 `scaffolderModule` extensions list.
@@ -252,9 +258,9 @@ ui:options:
 
 ### GcpResourcePicker
 
-`ui:field: GcpResourcePicker` renders a search-as-you-type autocomplete for
-picking a GCP project or folder the signed-in user has access to, backed by the
-Cloud Resource Manager `:search` API called with the user's own credentials (so
+`ui:field: GcpResourcePicker` renders a search-as-you-type combobox for picking
+a GCP project or folder the signed-in user has access to, backed by the Cloud
+Resource Manager `:search` API called with the user's own credentials (so
 results are naturally scoped to what they can see). Because this field also
 ships a schema, it shows up in Backstage's
 [Custom Field Explorer](https://backstage.io/docs/features/software-templates/writing-custom-field-extensions/#previewing-custom-field-extensions)
@@ -314,14 +320,12 @@ search endpoint, so this field loads the user's list of billing accounts once
 (following pagination, up to a **2,000 account cap** — 20 pages of 100) and
 filters client-side as they type.
 
-The closed field shows the **billing account ID**; hovering over it shows the
-**account name** as a tooltip. The open dropdown lists both the account name and
-ID for every option, similar to the "Account name" / "ID" columns in the Cloud
-Billing console.
+Each option shows the **account name** with the **billing account ID** as its
+description (closed accounts are marked "(closed)"), similar to the "Account
+name" / "ID" columns in the Cloud Billing console. Typing filters on both.
 
 Since the whole account list has to be fetched before it can be searched, the
-field shows a spinner in the input while that initial fetch is in flight (and
-"Loading billing accounts…" if opened before it finishes).
+field shows a loading state while that initial fetch is in flight.
 
 ```yaml
 parameters:
@@ -336,9 +340,8 @@ parameters:
 `ui:options` supported on this field:
 
 - `outputFormat`: `id` (default, e.g. `013939-8DE5F0-6BF33F`) or `resourceName`
-  (canonical name, e.g. `billingAccounts/013939-8DE5F0-6BF33F`). Note the field
-  always _displays_ the short ID regardless of this setting — `outputFormat`
-  only changes the value written to the template.
+  (canonical name, e.g. `billingAccounts/013939-8DE5F0-6BF33F`). `outputFormat`
+  only changes the value written to the template, not what the field displays.
 - `openOnly`: when `true`, excludes closed/disabled billing accounts from the
   list. Defaults to `false`.
 - `parent`: restrict the list to the sub-accounts of a parent billing account,
