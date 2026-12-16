@@ -30,3 +30,10 @@
 .scaffolder-picker[data-invalid] .bui-SelectTrigger {
   box-shadow: inset 0 0 0 1px var(--bui-border-danger);
 }
+
+/* Invalid and focused: keep the focus ring's 2px weight in the danger colour so
+   keyboard focus stays visible (this must come after the invalid rule above). */
+.scaffolder-picker[data-invalid][data-focus-within] .bui-ComboboxInput,
+.scaffolder-picker[data-invalid][data-focused] .bui-SelectTrigger {
+  box-shadow: inset 0 0 0 2px var(--bui-border-danger);
+}
