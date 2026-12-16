@@ -21,7 +21,7 @@
  * `ui:field: GcpResourcePicker`.
  * --------------------------------------------------------------------------
  */
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   useApi,
   googleAuthApiRef,
@@ -266,13 +266,23 @@ export const GcpResourcePicker = (props: GcpResourcePickerProps) => {
 
   // With a controlled `inputValue`, Combobox does not write the selected
   // option's label into the input itself (MUI's Autocomplete did), so mirror
-  // it here whenever the selection or its label changes.
+  // it here whenever the selection changes. The value is a dependency as well
+  // as the label so that picking a different resource with the same display
+  // name resets text the user typed in between. When a selection is cleared
+  // (e.g. the form is reset) the input is cleared too, but only on that
+  // transition: with no selection yet, the input holds the user's search text.
   const selectedLabel = selected?.label;
+  const selectedValue = selected?.value;
+  const hadSelection = useRef(false);
   useEffect(() => {
     if (selectedLabel !== undefined) {
+      hadSelection.current = true;
       setInputValue(selectedLabel);
+    } else if (hadSelection.current) {
+      hadSelection.current = false;
+      setInputValue('');
     }
-  }, [selectedLabel]);
+  }, [selectedLabel, selectedValue]);
 
   // Debounce the typed input so we don't fire a request per keystroke.
   useDebounce(() => setQuery(inputValue), 300, [inputValue]);

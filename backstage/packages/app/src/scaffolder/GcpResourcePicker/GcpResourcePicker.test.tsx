@@ -48,26 +48,28 @@ describe('<GcpResourcePicker />', () => {
     ...over,
   });
 
+  const pickerElement = (overrides: Record<string, unknown> = {}) => (
+    <TestApiProvider
+      apis={[
+        [googleAuthApiRef, mockGoogleAuth],
+        [errorApiRef, mockErrorApi],
+      ]}
+    >
+      <GcpResourcePicker
+        {...({
+          onChange,
+          required: false,
+          rawErrors: [],
+          schema: {},
+          uiSchema: {},
+          ...overrides,
+        } as unknown as GcpResourcePickerProps)}
+      />
+    </TestApiProvider>
+  );
+
   const renderPicker = (overrides: Record<string, unknown> = {}) =>
-    render(
-      <TestApiProvider
-        apis={[
-          [googleAuthApiRef, mockGoogleAuth],
-          [errorApiRef, mockErrorApi],
-        ]}
-      >
-        <GcpResourcePicker
-          {...({
-            onChange,
-            required: false,
-            rawErrors: [],
-            schema: {},
-            uiSchema: {},
-            ...overrides,
-          } as unknown as GcpResourcePickerProps)}
-        />
-      </TestApiProvider>,
-    );
+    render(pickerElement(overrides));
 
   const lastQuery = () => {
     const calls = fetchMock.mock.calls;
@@ -169,6 +171,49 @@ describe('<GcpResourcePicker />', () => {
     renderPicker({ formData: 'my-proj-1' });
 
     const input = screen.getByRole('combobox') as HTMLInputElement;
+    await waitFor(() => expect(input.value).toBe('My Project One'));
+  });
+
+  it('clears the input when the stored value is cleared', async () => {
+    fetchMock.mockResolvedValue(okJson({ projects: [project()] }));
+
+    const { rerender } = renderPicker({ formData: 'my-proj-1' });
+    const input = screen.getByRole('combobox') as HTMLInputElement;
+    await waitFor(() => expect(input.value).toBe('My Project One'));
+
+    rerender(pickerElement({ formData: '' }));
+
+    await waitFor(() => expect(input.value).toBe(''));
+  });
+
+  it('keeps search text typed before anything is selected', async () => {
+    renderPicker({ formData: '' });
+
+    const input = screen.getByRole('combobox') as HTMLInputElement;
+    await userEvent.type(input, 'alaric');
+
+    expect(input.value).toBe('alaric');
+  });
+
+  it('resets typed text when another resource with the same name is selected', async () => {
+    fetchMock.mockResolvedValue(
+      okJson({
+        projects: [
+          project(),
+          project({ name: 'projects/2', projectId: 'my-proj-2' }),
+        ],
+      }),
+    );
+
+    const { rerender } = renderPicker({ formData: 'my-proj-1' });
+    const input = screen.getByRole('combobox') as HTMLInputElement;
+    await waitFor(() => expect(input.value).toBe('My Project One'));
+
+    await userEvent.type(input, ' extra');
+    expect(input.value).toBe('My Project One extra');
+
+    rerender(pickerElement({ formData: 'my-proj-2' }));
+
     await waitFor(() => expect(input.value).toBe('My Project One'));
   });
 
