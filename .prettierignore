@@ -6,3 +6,4 @@ backstage/dist-types
 backstage/packages/app
 backstage/packages/backend
 node_modules/*
+docs/observability/grafana/backstage-golden-signals.json
