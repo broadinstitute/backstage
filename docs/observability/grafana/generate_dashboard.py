@@ -13,7 +13,7 @@ import json, os, sys
 DS = {"type": "prometheus", "uid": "${datasource}"}
 # Scrape labels added by GMP PodMonitoring: namespace, pod, job, cluster, location, project_id
 SEL = 'namespace="$namespace", job="backstage"'
-USER = f'{SEL}, net_host_name="backstage.broadinstitute.org"'   # real user traffic (excludes health checks, scrapes, pod-to-pod)
+USER = f'{SEL}, net_host_name=~"backstage(-dev)?[.]broadinstitute[.]org"'   # real user traffic, prod and dev hostnames (excludes health checks, scrapes, pod-to-pod)
 SYS = 'namespace_name="$namespace", container_name="backstage"'  # GKE system metrics (kubernetes_io:*)
 LB = 'backend_target_name=~"$lb_backend"'
 
@@ -88,7 +88,7 @@ P.append(stat("Memory saturation", f'sum(kubernetes_io:container_memory_used_byt
               "SATURATION. Fleet working-set memory ÷ memory limit (3G per pod). Pods are OOM-killed at 100%.", OK_STEPS(0.75, 0.9), decimals=0))
 y += 4
 
-P.append(stat("Pods up", f'count(up{{{SEL}}} == 1)', 0, y, 4, "short", "Pods currently being scraped successfully.",
+P.append(stat("Pods up", f'sum(up{{{SEL}}})', 0, y, 4, "short", "Pods currently being scraped successfully.",
               [{"color": "red", "value": None}, {"color": "orange", "value": 1}, {"color": "green", "value": 2}], decimals=0))
 P.append(stat("Pod restarts (range)", f'sum(increase(kubernetes_io:container_restart_count{{{SYS}}}[$__range]))', 4, y, 4, "short",
               "Container restarts over the selected range (OOM kills, crashes).", [{"color": "green", "value": None}, {"color": "red", "value": 1}], decimals=0))
@@ -208,7 +208,7 @@ P.append(ts("Memory working set vs limit per pod", [
     (f'sum by (pod_name) (kubernetes_io:container_memory_used_bytes{{{SYS}, memory_type="non-evictable"}})', "{{pod_name}}"),
     (f'max(kubernetes_io:container_memory_limit_bytes{{{SYS}}})', "limit")], 8, y, 8, 8, "bytes", "Working set (non-evictable) is what the OOM killer looks at.",
     overrides=[{"matcher": {"id": "byName", "options": "limit"}, "properties": [{"id": "custom.lineStyle", "value": {"fill": "dash", "dash": [10, 10]}}, {"id": "color", "value": {"mode": "fixed", "fixedColor": "red"}}]}]))
-P.append(ts("Replicas (pods up)", [(f'count(up{{{SEL}}} == 1)', "scraped pods")], 16, y, 8, 8, "short", "HPA range is 2–5 replicas.", minv=0))
+P.append(ts("Replicas (pods up)", [(f'sum(up{{{SEL}}})', "scraped pods")], 16, y, 8, 8, "short", "HPA range is 2–5 replicas.", minv=0))
 y += 8
 P.append(ts("Event loop utilisation per pod", [(f'nodejs_eventloop_utilization{{{SEL}}}', "{{pod}}")], 0, y, 8, 8, "percentunit", "Node.js saturation; the most direct signal that a pod is the bottleneck.", minv=0, maxv=1,
             thresholds=[{"color": "transparent", "value": None}, {"color": "orange", "value": 0.7}, {"color": "red", "value": 0.9}]))

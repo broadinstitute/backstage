@@ -109,8 +109,10 @@ short window stops the alert staying open after the problem is fixed.
    - **Which expression.** Use the availability expression for availability
      alerts and the latency expression for latency alerts.
    - **Environment.** The expressions are for production. For `backstage-dev`,
-     change `namespace` and the backend name to `backstage-dev` and
-     `.*-backstage-dev-backstage-80-.*`.
+     change `namespace="backstage"` to `namespace="backstage-dev"` and the
+     backend regex to `.*-backstage-dev-backstage-80-.*`. The hostname filter
+     already matches both `backstage.broadinstitute.org` and
+     `backstage-dev.broadinstitute.org`, so leave it as it is.
 4. **Condition.** Use a Math expression as the alert condition. Grafana
    pre-creates a **Threshold** expression, usually C, and may also create a
    **Reduce** expression. Neither is needed, so delete them:
@@ -172,9 +174,9 @@ Latency burn rate (app, `/api/*` requests slower than 1 s, budget `0.05`):
 
 ```promql
 (
-  1 - sum(rate(http_server_duration_bucket{namespace="backstage", job="backstage", net_host_name="backstage.broadinstitute.org", http_route=~"/api/.*", http_route!~".*/eventstream|/api/techdocs/sync/.*|/api/scaffolder/v2/dry-run", le="1000"}[W]))
+  1 - sum(rate(http_server_duration_bucket{namespace="backstage", job="backstage", net_host_name=~"backstage(-dev)?[.]broadinstitute[.]org", http_route=~"/api/.*", http_route!~".*/eventstream|/api/techdocs/sync/.*|/api/scaffolder/v2/dry-run", le="1000"}[W]))
   /
-  sum(rate(http_server_duration_count{namespace="backstage", job="backstage", net_host_name="backstage.broadinstitute.org", http_route=~"/api/.*", http_route!~".*/eventstream|/api/techdocs/sync/.*|/api/scaffolder/v2/dry-run"}[W]))
+  sum(rate(http_server_duration_count{namespace="backstage", job="backstage", net_host_name=~"backstage(-dev)?[.]broadinstitute[.]org", http_route=~"/api/.*", http_route!~".*/eventstream|/api/techdocs/sync/.*|/api/scaffolder/v2/dry-run"}[W]))
 ) / 0.05
 ```
 
@@ -257,12 +259,12 @@ exactly 28 days.
 
 ## Metric sources
 
-| Signal                       | Source                                                                                                                                                                                              |
-| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| App latency, traffic, errors | OpenTelemetry `http_server_duration_*`, which is in **milliseconds**. Filtered to `net_host_name="backstage.broadinstitute.org"` so health checks, metric scrapes and pod-to-pod calls are excluded |
-| Edge latency and errors      | `loadbalancing_googleapis_com:https_*` from the global external application load balancer                                                                                                           |
-| Saturation                   | GKE system metrics (`kubernetes_io:container_*`) and Node.js runtime metrics (`nodejs_eventloop_*`, `v8js_*`)                                                                                       |
-| Backstage internals          | `catalog_*`, `soundcheck_*`, `backend_tasks_*` and `db_client_operation_duration_*`                                                                                                                 |
+| Signal                       | Source                                                                                                                                                                                                                                       |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| App latency, traffic, errors | OpenTelemetry `http_server_duration_*`, which is in **milliseconds**. Filtered to the prod and dev hostnames (`net_host_name=~"backstage(-dev)?[.]broadinstitute[.]org"`) so health checks, metric scrapes and pod-to-pod calls are excluded |
+| Edge latency and errors      | `loadbalancing_googleapis_com:https_*` from the global external application load balancer                                                                                                                                                    |
+| Saturation                   | GKE system metrics (`kubernetes_io:container_*`) and Node.js runtime metrics (`nodejs_eventloop_*`, `v8js_*`)                                                                                                                                |
+| Backstage internals          | `catalog_*`, `soundcheck_*`, `backend_tasks_*` and `db_client_operation_duration_*`                                                                                                                                                          |
 
 ## Known limits
 
