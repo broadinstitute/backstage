@@ -1,4 +1,4 @@
-FROM gcr.io/buildpacks/google-24/run@sha256:4a040650646e5d6d193156dcba8a4452502df9b88fbb409577654569fb57216f
+FROM gcr.io/buildpacks/google-24/run@sha256:da31a54594799e4914bdbd3853a1e732ead046b978a3c291a9f5fa15e8e15825
 USER root
 RUN apt-get update && apt-get install -y --no-install-recommends \
     python3 python3-pip python3-venv g++ build-essential && \
